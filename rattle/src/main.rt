@@ -1,0 +1,1024 @@
+// Rattle retrieval pilot: a faithful port of the default configuration of
+// Dw-LiveWorkbench/server/lib/rag/{embed,retrieve}.mjs.
+//
+// Scope: tokenize, Float32 embedding, BM25, weighted RRF, entity boost and
+// entity guarantee for the frozen 552-chunk corpus. HTTP, chunk building, the
+// LLM answer layer and all non-default option combinations are out of scope.
+//
+// This file uses Rattle's Rust dialect so that the first milestone is a running
+// port. The checks that the dialect inserts are runtime checks; they are not a
+// proof. See README.md for what was and was not formally proved.
+//
+// JS strings are sequences of UTF-16 code units. All string-shape operations
+// here (length, n-grams, FNV-1a) therefore work on Vec<u16>, not UTF-8 bytes.
+
+#![dialect(Rust)]
+
+use std::cmp::Ordering;
+use std::collections::{HashMap, HashSet};
+use std::env;
+use std::fs;
+
+const DIM: usize = 512;
+const K1: f64 = 1.2;
+const B: f64 = 0.75;
+const RRF_K: f64 = 5.0;
+const W_BM25: f64 = 0.9;
+const W_VECTOR: f64 = 0.1;
+const MIN_DF: usize = 2;
+const ENTITY_BOOST: f64 = 0.08;
+const ENTITY_TOP_N: usize = 2;
+const TITLE_BOOST: usize = 6;
+const MAX_QUERY_GRAMS: usize = 256;
+
+type Gram = Vec<u16>;
+
+struct Chunk {
+    id: String,
+    source_id: String,
+    title: String,
+    text: String,
+}
+
+struct Query {
+    id: String,
+    question: String,
+}
+
+struct Fixture {
+    chunks: Vec<Chunk>,
+    queries: Vec<Query>,
+    ks: Vec<usize>,
+}
+
+struct Hit {
+    id: String,
+    score: f64,
+    bm25: f64,
+    vector: f64,
+    rrf: f64,
+    entity_boost: f64,
+    rb: i32,
+    rv: i32,
+    named: bool,
+    boosted: bool,
+}
+
+#[derive(Clone)]
+struct Candidate {
+    i: usize,
+    base: f64,
+    rrf: f64,
+    bm: f64,
+    ve: f64,
+    rb: i32,
+    rv: i32,
+    named: bool,
+    boosted: bool,
+}
+
+struct Index {
+    chunks: Vec<Chunk>,
+    tokens: Vec<Vec<Gram>>,
+    tfs: Vec<HashMap<Gram, usize>>,
+    doc_len: Vec<usize>,
+    avgdl: f64,
+    df: HashMap<Gram, usize>,
+    idf: HashMap<Gram, f64>,
+    vectors: Vec<Vec<f32>>,
+    lex: Vec<(Gram, String)>,
+}
+
+/* --------------------------------------------------------------------- */
+/* String helpers, using JS's UTF-16 code-unit semantics                 */
+/* --------------------------------------------------------------------- */
+
+fn units(s: &str) -> Vec<u16> {
+    let mut out = Vec::new();
+    for u in s.encode_utf16() {
+        out.push(u);
+    }
+    out
+}
+
+fn is_noise(u: u16) -> bool {
+    match u {
+        0x9..=0xd
+        | 0x20..=0x22
+        | 0x27..=0x29
+        | 0x2c..=0x2d
+        | 0x2f
+        | 0x3a..=0x3b
+        | 0x3f
+        | 0x5c
+        | 0x5f..=0x60
+        | 0x7c
+        | 0x7e
+        | 0xa0
+        | 0xb7
+        | 0x1680
+        | 0x2000..=0x200a
+        | 0x2013..=0x2014
+        | 0x2018..=0x2019
+        | 0x201c..=0x201d
+        | 0x2028..=0x2029
+        | 0x202f
+        | 0x205f
+        | 0x3000..=0x3002
+        | 0x300c..=0x3011
+        | 0x3014..=0x3015
+        | 0x30fb
+        | 0xfeff
+        | 0xff01
+        | 0xff08..=0xff09
+        | 0xff0c
+        | 0xff1a..=0xff1b
+        | 0xff1f
+        | 0xff5e => true,
+        _ => false,
+    }
+}
+
+/// JS: String(text ?? '').toLowerCase().replace(NOISE_RE, '')
+/// The corpus has no non-BMP code points and toLowerCase changes only ASCII
+/// in it; Rattle's to_lowercase covers more than that and is checked by the
+/// differential test on the frozen corpus.
+fn normalize(text: &str) -> Vec<u16> {
+    let lowered = text.to_lowercase();
+    let raw = units(&lowered);
+    let mut out = Vec::new();
+    for u in raw {
+        if !is_noise(u) {
+            out.push(u);
+        }
+    }
+    out
+}
+
+/// tokenize(text): no gram for empty text, one unit for a one-unit text, then
+/// every 2-gram and every 3-gram in that order.
+fn tokenize_units(s: &[u16]) -> Vec<Gram> {
+    let mut out = Vec::new();
+    if s.len() == 1 {
+        out.push(s.to_vec());
+    }
+    for n in 2..=3 {
+        if s.len() >= n {
+            let last = s.len() - n;
+            let mut i = 0usize;
+            while i <= last {
+                out.push(s[i..i + n].to_vec());
+                i += 1;
+            }
+        }
+    }
+    out
+}
+
+fn tokenize_text(text: &str) -> Vec<Gram> {
+    tokenize_units(&normalize(text))
+}
+
+fn fnv1a_units(s: &[u16]) -> u32 {
+    let mut h: u32 = 0x811c9dc5;
+    for &u in s {
+        h ^= u as u32;
+        h = h.wrapping_mul(0x01000193);
+    }
+    h
+}
+
+fn strip_segment_suffix(field: &str) -> String {
+    // JS: .replace(/（第\d+段）$/, '')
+    let no_close = match field.strip_suffix('）') {
+        Some(x) => x,
+        None => return field.to_string(),
+    };
+    let open = match no_close.rfind('（') {
+        Some(x) => x,
+        None => return field.to_string(),
+    };
+    let inner = &no_close[open + '（'.len_utf8()..];
+    let rest = match inner.strip_prefix('第') {
+        Some(x) => x,
+        None => return field.to_string(),
+    };
+    let digits = match rest.strip_suffix('段') {
+        Some(x) => x,
+        None => return field.to_string(),
+    };
+    if digits.is_empty() || !digits.chars().all(|c| c.is_ascii_digit()) {
+        return field.to_string();
+    }
+    no_close[..open].to_string()
+}
+
+/// JS: title.slice(0, cut) / title.slice(cut + 3).replace(...)
+fn index_text_of(c: &Chunk) -> String {
+    let mut name: &str = &c.title;
+    let mut field: String = String::new();
+    if let Some(cut) = c.title.find(" · ") {
+        if cut > 0 {
+            name = &c.title[..cut];
+            field = strip_segment_suffix(&c.title[cut + " · ".len()..]);
+        }
+    }
+    let field_for_repeat: &str = if field.is_empty() { name } else { &field };
+    let mut out = String::new();
+    let mut i = 0usize;
+    while i < TITLE_BOOST {
+        if i > 0 {
+            out.push(' ');
+        }
+        out.push_str(name);
+        i += 1;
+    }
+    out.push(' ');
+    i = 0;
+    while i < TITLE_BOOST {
+        if i > 0 {
+            out.push(' ');
+        }
+        out.push_str(field_for_repeat);
+        i += 1;
+    }
+    out.push('\n');
+    out.push_str(&c.text);
+    out
+}
+
+fn contains_units(haystack: &[u16], needle: &[u16]) -> bool {
+    if needle.is_empty() {
+        return true;
+    }
+    if needle.len() > haystack.len() {
+        return false;
+    }
+    let last = haystack.len() - needle.len();
+    let mut i = 0usize;
+    while i <= last {
+        let mut same = true;
+        let mut j = 0usize;
+        while j < needle.len() {
+            if haystack[i + j] != needle[j] {
+                same = false;
+                break;
+            }
+            j += 1;
+        }
+        if same {
+            return true;
+        }
+        i += 1;
+    }
+    false
+}
+
+/* --------------------------------------------------------------------- */
+/* Input and output                                                       */
+/* --------------------------------------------------------------------- */
+
+fn read_u32(buf: &[u8], p: &mut usize) -> u32 {
+    let b0 = buf[*p] as u32;
+    let b1 = buf[*p + 1] as u32;
+    let b2 = buf[*p + 2] as u32;
+    let b3 = buf[*p + 3] as u32;
+    *p += 4;
+    b0 | (b1 << 8) | (b2 << 16) | (b3 << 24)
+}
+
+fn read_bytes<'a>(buf: &'a [u8], p: &mut usize) -> &'a [u8] {
+    let n = read_u32(buf, p) as usize;
+    let out = &buf[*p..*p + n];
+    *p += n;
+    out
+}
+
+fn read_string(buf: &[u8], p: &mut usize) -> String {
+    match String::from_utf8(read_bytes(buf, p).to_vec()) {
+        Ok(s) => s,
+        Err(_) => panic!("fixture string is not UTF-8"),
+    }
+}
+
+fn parse_fixture(buf: &[u8]) -> Fixture {
+    let magic = b"RATRET01";
+    let mut m = 0usize;
+    while m < 8 {
+        if buf[m] != magic[m] {
+            panic!("bad fixture magic");
+        }
+        m += 1;
+    }
+    let mut p = 8usize;
+    let n = read_u32(buf, &mut p) as usize;
+    let mut chunks = Vec::new();
+    let mut i = 0usize;
+    while i < n {
+        let id = read_string(buf, &mut p);
+        let source_id = read_string(buf, &mut p);
+        let title = read_string(buf, &mut p);
+        let text = read_string(buf, &mut p);
+        chunks.push(Chunk { id, source_id, title, text });
+        i += 1;
+    }
+    let qn = read_u32(buf, &mut p) as usize;
+    let mut queries = Vec::new();
+    i = 0;
+    while i < qn {
+        let id = read_string(buf, &mut p);
+        let question = read_string(buf, &mut p);
+        queries.push(Query { id, question });
+        i += 1;
+    }
+    let kn = read_u32(buf, &mut p) as usize;
+    let mut ks = Vec::new();
+    i = 0;
+    while i < kn {
+        ks.push(read_u32(buf, &mut p) as usize);
+        i += 1;
+    }
+    if p != buf.len() {
+        panic!("trailing bytes in fixture");
+    }
+    Fixture { chunks, queries, ks }
+}
+
+fn js_round(x: f64) -> f64 {
+    // Math.round: floor(x + 0.5); all scores here are non-negative.
+    (x + 0.5).floor()
+}
+
+fn round6(x: f64) -> f64 {
+    js_round(x * 1000000.0) / 1000000.0
+}
+
+fn e6(x: f64) -> i64 {
+    js_round(x * 1000000.0) as i64
+}
+
+fn bool_text(b: bool) -> &'static str {
+    if b { "1" } else { "0" }
+}
+
+fn write_hit(out: &mut String, pos: usize, h: &Hit) {
+    out.push_str(&format!(
+        "H\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+        pos,
+        h.id,
+        e6(h.score),
+        e6(h.bm25),
+        e6(h.vector),
+        e6(h.rrf),
+        e6(h.entity_boost),
+        h.rb,
+        h.rv,
+        bool_text(h.named),
+        bool_text(h.boosted),
+    ));
+}
+
+/* --------------------------------------------------------------------- */
+/* embed.mjs                                                               */
+/* --------------------------------------------------------------------- */
+
+/// JS embed(text, idf, opts): counts first occurrences in token order, then
+/// adds them to the Float32 vector in that same order.
+fn embed_tokens(tokens: &[Gram], idf: &HashMap<Gram, f64>, binary_tf: bool) -> Vec<f32>
+    ensures dimension { length result ≡ 512 }
+{
+    let mut counts: HashMap<Gram, usize> = HashMap::new();
+    let mut order: Vec<Gram> = Vec::new();
+    for g in tokens {
+        let known = counts.contains_key(g);
+        if known {
+            let c = counts.get_mut(g).unwrap();
+            *c += 1;
+        } else {
+            order.push(g.clone());
+            counts.insert(g.clone(), 1);
+        }
+    }
+    let mut items: Vec<(Gram, f64)> = Vec::new();
+    for g in &order {
+        let c = *counts.get(g).unwrap() as f64;
+        let tf = if binary_tf { 1.0 } else { 1.0 + c.ln() };
+        let idfv = match idf.get(g) {
+            Some(v) => *v,
+            None => 0.0,
+        };
+        let weight = tf * idfv;
+        if weight != 0.0 {
+            items.push((g.clone(), weight));
+        }
+    }
+
+    let mut vec: Vec<f32> = vec![0.0; DIM];
+    for (g, weight) in &items {
+        let h = fnv1a_units(g);
+        let sign: f64 = if (h >> 31) != 0 { -1.0 } else { 1.0 };
+        let idx = (h & 0x7fff_ffff) as usize % DIM;
+        // JS's Float32Array += does the add in double and rounds to f32 once.
+        vec[idx] = ((vec[idx] as f64) + sign * *weight) as f32;
+    }
+    let mut norm: f64 = 0.0;
+    let mut i = 0usize;
+    while i < DIM {
+        let v = vec[i] as f64;
+        norm += v * v;
+        i += 1;
+    }
+    norm = norm.sqrt();
+    if norm > 0.0 {
+        i = 0;
+        while i < DIM {
+            vec[i] = ((vec[i] as f64) / norm) as f32;
+            i += 1;
+        }
+    }
+    vec
+}
+
+fn cosine(a: &[f32], b: &[f32]) -> f64 {
+    let n = a.len().min(b.len());
+    let mut s: f64 = 0.0;
+    let mut i = 0usize;
+    while i < n {
+        s += (a[i] as f64) * (b[i] as f64);
+        i += 1;
+    }
+    s
+}
+
+/* --------------------------------------------------------------------- */
+/* retrieve.mjs                                                            */
+/* --------------------------------------------------------------------- */
+
+fn parse_entity_heads(head: &str) -> Option<(String, Vec<String>)> {
+    // /^[^：\n]{1,8}：([^（\n]+)(?:（别名：([^）\n]*)）)?/
+    let colon = head.find('：')?;
+    let prefix = &head[..colon];
+    let prefix_len = prefix.chars().count();
+    if prefix_len == 0 || prefix_len > 8 {
+        return None;
+    }
+    let rest = &head[colon + '：'.len_utf8()..];
+    if rest.is_empty() {
+        return None;
+    }
+    let paren = rest.find('（');
+    let name: &str;
+    let tail: Option<&str>;
+    match paren {
+        Some(i) => {
+            name = &rest[..i];
+            tail = Some(&rest[i..]);
+        }
+        None => {
+            name = rest;
+            tail = None;
+        }
+    }
+    if name.is_empty() {
+        return None;
+    }
+    let mut aliases: Vec<String> = Vec::new();
+    if let Some(t) = tail {
+        if let Some(after) = t.strip_prefix("（别名：") {
+            if let Some(close) = after.find('）') {
+                let alias_text = &after[..close];
+                if !alias_text.is_empty() {
+                    for a in alias_text.split('、') {
+                        aliases.push(a.to_string());
+                    }
+                }
+            }
+        }
+    }
+    Some((name.to_string(), aliases))
+}
+
+fn lex_set(lex: &mut Vec<(Gram, String)>, key: Gram, source_id: &str) {
+    let mut found: Option<usize> = None;
+    let mut i = 0usize;
+    while i < lex.len() {
+        if lex[i].0 == key {
+            found = Some(i);
+            break;
+        }
+        i += 1;
+    }
+    match found {
+        Some(i) => lex[i].1 = source_id.to_string(),
+        None => lex.push((key, source_id.to_string())),
+    }
+}
+
+fn build_lex(chunks: &[Chunk]) -> Vec<(Gram, String)> {
+    let mut lex: Vec<(Gram, String)> = Vec::new();
+    for c in chunks {
+        if c.source_id.is_empty() {
+            continue;
+        }
+        let head = match c.text.find('\n') {
+            Some(i) => &c.text[..i],
+            None => &c.text[..],
+        };
+        if let Some((name, aliases)) = parse_entity_heads(head) {
+            let mut all: Vec<String> = vec![name];
+            for a in aliases {
+                all.push(a);
+            }
+            for candidate in &all {
+                let key = normalize(candidate);
+                if key.len() >= 2 {
+                    lex_set(&mut lex, key, &c.source_id);
+                }
+            }
+        }
+    }
+    lex
+}
+
+impl Index {
+    fn build(chunks: Vec<Chunk>) -> Index {
+        let n = chunks.len();
+        let mut texts: Vec<String> = Vec::new();
+        for c in &chunks {
+            texts.push(index_text_of(c));
+        }
+        let mut tokens: Vec<Vec<Gram>> = Vec::new();
+        for t in &texts {
+            tokens.push(tokenize_text(t));
+        }
+        let mut tfs: Vec<HashMap<Gram, usize>> = Vec::new();
+        let mut doc_len: Vec<usize> = vec![0; n];
+        let mut total: usize = 0;
+        let mut i = 0usize;
+        while i < n {
+            let mut m: HashMap<Gram, usize> = HashMap::new();
+            for g in &tokens[i] {
+                let known = m.contains_key(g);
+                if known {
+                    let c = m.get_mut(g).unwrap();
+                    *c += 1;
+                } else {
+                    m.insert(g.clone(), 1);
+                }
+            }
+            doc_len[i] = tokens[i].len();
+            total += tokens[i].len();
+            tfs.push(m);
+            i += 1;
+        }
+        let avgdl: f64 = if n > 0 { total as f64 / n as f64 } else { 0.0 };
+
+        let mut df: HashMap<Gram, usize> = HashMap::new();
+        for m in &tfs {
+            for g in m.keys() {
+                let known = df.contains_key(g);
+                if known {
+                    let c = df.get_mut(g).unwrap();
+                    *c += 1;
+                } else {
+                    df.insert(g.clone(), 1);
+                }
+            }
+        }
+        let mut idf: HashMap<Gram, f64> = HashMap::new();
+        for (g, d) in &df {
+            if *d >= MIN_DF {
+                let v = ((n as f64 + 1.0) / (*d as f64 + 0.5)).ln();
+                idf.insert(g.clone(), v);
+            }
+        }
+        let mut vectors: Vec<Vec<f32>> = Vec::new();
+        i = 0;
+        while i < n {
+            vectors.push(embed_tokens(&tokens[i], &idf, true));
+            i += 1;
+        }
+        let lex = build_lex(&chunks);
+        Index { chunks, tokens, tfs, doc_len, avgdl, df, idf, vectors, lex }
+    }
+
+    fn query_grams(&self, query: &str) -> Vec<Gram> {
+        let toks = tokenize_text(query);
+        let mut seen: HashSet<Gram> = HashSet::new();
+        let mut uniq: Vec<Gram> = Vec::new();
+        for g in toks {
+            if seen.insert(g.clone()) {
+                uniq.push(g);
+                if uniq.len() >= MAX_QUERY_GRAMS {
+                    break;
+                }
+            }
+        }
+        uniq
+    }
+
+    fn bm25_scores(&self, query: &str) -> Vec<f64> {
+        let n = self.chunks.len();
+        let mut s: Vec<f64> = vec![0.0; n];
+        let grams = self.query_grams(query);
+        for g in &grams {
+            let d = match self.df.get(g) {
+                Some(x) => *x as f64,
+                None => continue,
+            };
+            let idf_g = (1.0 + (n as f64 - d + 0.5) / (d + 0.5)).ln();
+            let mut i = 0usize;
+            while i < n {
+                if let Some(&tf) = self.tfs[i].get(g) {
+                    let tf = tf as f64;
+                    let dl = self.doc_len[i] as f64;
+                    let ad = if self.avgdl != 0.0 { self.avgdl } else { 1.0 };
+                    let denom = tf + K1 * (1.0 - B + (B * dl) / ad);
+                    s[i] += (idf_g * (tf * (K1 + 1.0))) / denom;
+                }
+                i += 1;
+            }
+        }
+        s
+    }
+
+    fn vector_scores(&self, query: &str) -> Vec<f64> {
+        let n = self.chunks.len();
+        let qv = embed_tokens(&tokenize_text(query), &self.idf, false);
+        let mut s: Vec<f64> = vec![0.0; n];
+        let mut i = 0usize;
+        while i < n {
+            s[i] = cosine(&qv, &self.vectors[i]);
+            i += 1;
+        }
+        s
+    }
+
+    fn rank_of(&self, scores: &[f64]) -> Vec<i32> {
+        let n = self.chunks.len();
+        let mut idx: Vec<usize> = Vec::new();
+        let mut i = 0usize;
+        while i < n {
+            if scores[i] > 0.0 {
+                idx.push(i);
+            }
+            i += 1;
+        }
+        idx.sort_by(|&x, &y| {
+            let d = scores[y] - scores[x];
+            if d < 0.0 {
+                Ordering::Less
+            } else if d > 0.0 {
+                Ordering::Greater
+            } else {
+                self.chunks[x].id.cmp(&self.chunks[y].id)
+            }
+        });
+        let mut ranks: Vec<i32> = vec![0; n];
+        let mut pos = 0usize;
+        while pos < idx.len() {
+            ranks[idx[pos]] = pos as i32 + 1;
+            pos += 1;
+        }
+        ranks
+    }
+
+    fn mentioned_entities(&self, query: &str) -> Option<Vec<String>> {
+        let q = normalize(query);
+        if q.is_empty() {
+            return None;
+        }
+        let mut out: Vec<String> = Vec::new();
+        for (name, id) in &self.lex {
+            if contains_units(&q, name) {
+                let mut have = false;
+                for x in &out {
+                    if x == id {
+                        have = true;
+                        break;
+                    }
+                }
+                if !have {
+                    out.push(id.clone());
+                }
+            }
+        }
+        if out.is_empty() {
+            None
+        } else {
+            Some(out)
+        }
+    }
+
+    fn make_hit(&self, r: &Candidate) -> Hit {
+        Hit {
+            id: self.chunks[r.i].id.clone(),
+            score: round6(r.rrf),
+            bm25: round6(r.bm),
+            vector: round6(r.ve),
+            rrf: round6(r.rrf),
+            entity_boost: if r.boosted { ENTITY_BOOST } else { 0.0 },
+            rb: r.rb,
+            rv: r.rv,
+            named: r.named,
+            boosted: r.boosted,
+        }
+    }
+
+    fn sort_fused(&self, list: &mut Vec<Candidate>, use_rrf: bool)
+        ensures keeps_len { length list.new ≡ length list.old }
+    {
+        list.sort_by(|x, y| {
+            let a = if use_rrf { x.rrf } else { x.base };
+            let b = if use_rrf { y.rrf } else { y.base };
+            let d = b - a;
+            if d < 0.0 {
+                Ordering::Less
+            } else if d > 0.0 {
+                Ordering::Greater
+            } else {
+                self.chunks[x.i].id.cmp(&self.chunks[y.i].id)
+            }
+        });
+    }
+
+    fn search(&self, query: &str, k: usize) -> Vec<Hit>
+        requires { k > 0 }
+        ensures top_k { length result ≤ k }
+    {
+        let n = self.chunks.len();
+        let bm = self.bm25_scores(query);
+        let ve = self.vector_scores(query);
+        let rb = self.rank_of(&bm);
+        let rv = self.rank_of(&ve);
+        let ents = self.mentioned_entities(query);
+
+        let mut fused: Vec<Candidate> = Vec::new();
+        let mut i = 0usize;
+        while i < n {
+            if rb[i] != 0 || rv[i] != 0 {
+                let mut base = 0.0;
+                if rb[i] != 0 {
+                    base += W_BM25 / (RRF_K + rb[i] as f64);
+                }
+                if rv[i] != 0 {
+                    base += W_VECTOR / (RRF_K + rv[i] as f64);
+                }
+                let named = match &ents {
+                    Some(list) => list.contains(&self.chunks[i].source_id),
+                    None => false,
+                };
+                fused.push(Candidate {
+                    i,
+                    base,
+                    rrf: base,
+                    bm: bm[i],
+                    ve: ve[i],
+                    rb: rb[i],
+                    rv: rv[i],
+                    named,
+                    boosted: false,
+                });
+            }
+            i += 1;
+        }
+        self.sort_fused(&mut fused, false);
+
+        if ents.is_some() && ENTITY_BOOST > 0.0 {
+            let mut taken: HashMap<String, usize> = HashMap::new();
+            let mut p = 0usize;
+            while p < fused.len() {
+                if fused[p].named {
+                    let sid = self.chunks[fused[p].i].source_id.clone();
+                    let count = match taken.get(&sid) {
+                        Some(x) => *x,
+                        None => 0,
+                    };
+                    if count < ENTITY_TOP_N {
+                        fused[p].rrf = fused[p].base + ENTITY_BOOST;
+                        fused[p].boosted = true;
+                        taken.insert(sid, count + 1);
+                    }
+                }
+                p += 1;
+            }
+        }
+        self.sort_fused(&mut fused, true);
+
+        let guaranteed = match &ents {
+            Some(list) => list.len() > 0,
+            None => false,
+        };
+        if guaranteed {
+            let e = match &ents {
+                Some(list) => list,
+                None => panic!("checked above"),
+            };
+            let mut out: Vec<Candidate> = Vec::new();
+            let mut q = 0usize;
+            while q < k && q < fused.len() {
+                out.push(fused[q].clone());
+                q += 1;
+            }
+            let mut have: Vec<String> = Vec::new();
+            for r in &out {
+                let sid = self.chunks[r.i].source_id.clone();
+                if !have.contains(&sid) {
+                    have.push(sid);
+                }
+            }
+            for id in e {
+                if have.contains(id) {
+                    continue;
+                }
+                let mut found: Option<usize> = None;
+                let mut p = 0usize;
+                while p < fused.len() {
+                    if &self.chunks[fused[p].i].source_id == id {
+                        found = Some(p);
+                        break;
+                    }
+                    p += 1;
+                }
+                if let Some(p) = found {
+                    let mut already = false;
+                    for r in &out {
+                        if r.i == fused[p].i {
+                            already = true;
+                        }
+                    }
+                    if !already {
+                        if out.len() >= k {
+                            out.pop();
+                        }
+                        out.push(fused[p].clone());
+                        have.push(id.clone());
+                    }
+                }
+            }
+            self.sort_fused(&mut out, true);
+            let mut hits: Vec<Hit> = Vec::new();
+            for r in &out {
+                hits.push(self.make_hit(r));
+            }
+            return hits;
+        }
+
+        let mut hits: Vec<Hit> = Vec::new();
+        let mut q = 0usize;
+        while q < k && q < fused.len() {
+            hits.push(self.make_hit(&fused[q]));
+            q += 1;
+        }
+        hits
+    }
+
+    fn search_bm25(&self, query: &str, k: usize) -> Vec<Hit>
+        ensures top_k { length result ≤ k }
+    {
+        let s = self.bm25_scores(query);
+        let mut idx: Vec<usize> = Vec::new();
+        let mut i = 0usize;
+        while i < s.len() {
+            if s[i] > 0.0 {
+                idx.push(i);
+            }
+            i += 1;
+        }
+        idx.sort_by(|&x, &y| {
+            let d = s[y] - s[x];
+            if d < 0.0 {
+                Ordering::Less
+            } else if d > 0.0 {
+                Ordering::Greater
+            } else {
+                self.chunks[x].id.cmp(&self.chunks[y].id)
+            }
+        });
+        let mut hits: Vec<Hit> = Vec::new();
+        let mut pos = 0usize;
+        while pos < k && pos < idx.len() {
+            let doc = idx[pos];
+            let v = s[doc];
+            hits.push(Hit {
+                id: self.chunks[doc].id.clone(),
+                score: round6(v),
+                bm25: round6(v),
+                vector: 0.0,
+                rrf: round6(v),
+                entity_boost: 0.0,
+                rb: pos as i32 + 1,
+                rv: 0,
+                named: false,
+                boosted: false,
+            });
+            pos += 1;
+        }
+        hits
+    }
+
+    fn search_vector(&self, query: &str, k: usize) -> Vec<Hit>
+        ensures top_k { length result ≤ k }
+    {
+        let s = self.vector_scores(query);
+        let mut idx: Vec<usize> = Vec::new();
+        let mut i = 0usize;
+        while i < s.len() {
+            if s[i] > 0.0 {
+                idx.push(i);
+            }
+            i += 1;
+        }
+        idx.sort_by(|&x, &y| {
+            let d = s[y] - s[x];
+            if d < 0.0 {
+                Ordering::Less
+            } else if d > 0.0 {
+                Ordering::Greater
+            } else {
+                self.chunks[x].id.cmp(&self.chunks[y].id)
+            }
+        });
+        let mut hits: Vec<Hit> = Vec::new();
+        let mut pos = 0usize;
+        while pos < k && pos < idx.len() {
+            let doc = idx[pos];
+            let v = s[doc];
+            hits.push(Hit {
+                id: self.chunks[doc].id.clone(),
+                score: round6(v),
+                bm25: 0.0,
+                vector: round6(v),
+                rrf: round6(v),
+                entity_boost: 0.0,
+                rb: 0,
+                rv: pos as i32 + 1,
+                named: false,
+                boosted: false,
+            });
+            pos += 1;
+        }
+        hits
+    }
+}
+
+fn run(fixture: Fixture, out_path: &str) {
+    let index = Index::build(fixture.chunks);
+    let mut out = String::new();
+    out.push_str("RATRET-OUT\t1\n");
+    for q in &fixture.queries {
+        for &k in &fixture.ks {
+            // search has requires k > 0 (the JS version returns one element
+            // for k = 0 when an entity is named, so the contract excludes it).
+            if k == 0 {
+                continue;
+            }
+            let search = index.search(&q.question, k);
+            out.push_str(&format!("Q\t{}\tsearch\t{}\t{}\n", q.id, k, search.len()));
+            let mut i = 0usize;
+            while i < search.len() {
+                write_hit(&mut out, i, &search[i]);
+                i += 1;
+            }
+            let bm = index.search_bm25(&q.question, k);
+            out.push_str(&format!("Q\t{}\tbm25\t{}\t{}\n", q.id, k, bm.len()));
+            i = 0;
+            while i < bm.len() {
+                write_hit(&mut out, i, &bm[i]);
+                i += 1;
+            }
+            let ve = index.search_vector(&q.question, k);
+            out.push_str(&format!("Q\t{}\tvector\t{}\t{}\n", q.id, k, ve.len()));
+            i = 0;
+            while i < ve.len() {
+                write_hit(&mut out, i, &ve[i]);
+                i += 1;
+            }
+        }
+    }
+    match fs::write(out_path, out) {
+        Ok(()) => {}
+        Err(e) => panic!("write output failed: {}", e),
+    }
+    println!("wrote {} query groups for {} queries", fixture.queries.len() * fixture.ks.len() * 3, fixture.queries.len());
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    let in_path = if args.len() > 1 {
+        args[1].clone()
+    } else {
+        "fixtures/private/retrieval-input.bin".to_string()
+    };
+    let out_path = if args.len() > 2 {
+        args[2].clone()
+    } else {
+        "rattle-output.tsv".to_string()
+    };
+    let buf = match fs::read(&in_path) {
+        Ok(x) => x,
+        Err(e) => panic!("read fixture failed: {}", e),
+    };
+    let fixture = parse_fixture(&buf);
+    run(fixture, &out_path);
+}
