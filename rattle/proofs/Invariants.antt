@@ -1,0 +1,41 @@
+from RattleGenerated.Prelude use ThisTarget, ⊤
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.retrieval_pilot.crate.given use embed_tokens-given, impl-Index-search-given, impl-Index-search_bm25-given, impl-Index-search_vector-given
+from Prim.Native.Nat use ℕ, ◌+◌, ◌≤◌
+from native.List use length
+from std.Path use ◌≡◌
+
+abbrev pub embed_tokens {𝓁} : embed_tokens-given {𝓁, _}
+embed_tokens = record {
+  loop-g = λ now. ⊤;
+  loop-g-2 = λ now. ⊤;
+  loop-g-3 = λ now. (length now.vec ≡ 512);
+  loop-i = λ now. (length now.vec ≡ 512);
+  loop-i-then-norm-gt0 = λ now. (length now.vec ≡ 512);
+}
+
+abbrev pub impl-Index-search_bm25 {𝓁} : impl-Index-search_bm25-given {𝓁, _}
+impl-Index-search_bm25 = record {
+  loop-i = λ now. ⊤;
+  loop-pos = λ now. (length now.hits ≡ now.pos) × (now.pos ≤ now.k);
+}
+
+abbrev pub impl-Index-search_vector {𝓁} : impl-Index-search_vector-given {𝓁, _}
+impl-Index-search_vector = record {
+  loop-i = λ now. ⊤;
+  loop-pos = λ now. (length now.hits ≡ now.pos) × (now.pos ≤ now.k);
+}
+
+abbrev pub impl-Index-search {𝓁} : impl-Index-search-given {𝓁, _}
+impl-Index-search = record {
+  loop-i = λ now. ⊤;
+  loop-p = λ now. ⊤;
+  loop-q = λ now. (length now.out ≡ now.q) × (now.q ≤ now.k);
+  loop-r = λ now. (length now.out ≤ now.k);
+  loop-id = λ now. (length now.out ≤ now.k);
+  loop-p-then-guaranteed = λ now. (length now.out ≤ now.k);
+  loop-r-in-Some = λ now. (length now.out ≤ now.k);
+  loop-r-then-guaranteed = λ now. ((length now.hits + length now.r-iterator) ≡ length now.out) × (length now.out ≤ now.k);
+  loop-q-2 = λ now. (length now.hits ≡ now.q) × (now.q ≤ now.k);
+}
