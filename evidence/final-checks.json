@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-24T13:57:26.855Z",
+  "rattleVersion": "0.1.0-preview.2+af85f4ed9041",
+  "workbenchCommit": "99dc648e585747ff6d058a5e64f0a04910d4d652",
+  "compare": {
+    "groups": 336,
+    "hits": 9274,
+    "mismatchCount": 0,
+    "maxScoreDiffE6": 0,
+    "metricsMatch": true
+  },
+  "proof": {
+    "finalRunId": 51599113839,
+    "finalLog": "evidence/runs/51599113839/proof.log",
+    "baselineRunId": 51596646311,
+    "proved": "Proved retrieval_pilot",
+    "after": "5 proved, 0 proved up to assumptions, 0 unproved, 31 with no contract, 0 foreign"
+  },
+  "hashes": {
+    "rattleSource": "278f9167f8c8ac319af3788172beb73deb4d71c280d003792f5a6c5f0aee0c44",
+    "invariants": "2f57250500c8d0326fec9bdba203079228d68751aa883509dcb488ef9b7aab00",
+    "golden": "52ee977b3e66996c309211981772c2ea4ffc0846d8eceb2c058cfd5326a80c70",
+    "input": "8a3d67b4b1b3ebf97c121848971a32774e04382eb326b66b5f39203ed6a1fd30",
+    "rattleOutput": "6bac7e1f4345841d02743bb0be6ff3a96fcde868ba41f566e8e22167b5e6cc55",
+    "chunks": "f09710998e93a8a297838324367584577887006947b6fd4c2e4b748f4720446d"
+  },
+  "determinism": {
+    "runs": 2,
+    "identical": true,
+    "sha256": "6bac7e1f4345841d02743bb0be6ff3a96fcde868ba41f566e8e22167b5e6cc55"
+  },
+  "audit": {
+    "failures": 0,
+    "roundedScoreTies": 132
+  },
+  "fixtureWarning": {
+    "staleExpectTextAffectedCases": 18
+  }
+}
