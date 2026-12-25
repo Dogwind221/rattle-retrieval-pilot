@@ -24,13 +24,16 @@ Workbench 其他模块，以及 `createRetriever` 的非默认参数组合。
 [evidence/runs/](evidence/runs/)。
 
 技术文章草稿：[ARTICLE.md](ARTICLE.md)（标题《Rattle 在 Windows 上能跑，但证明不在
-Windows 上：一次迁移试点的得与失》）。
+Windows 上：一次迁移试点的得与失》）。英文版：[ARTICLE.en.md](ARTICLE.en.md)。
+
+公开仓库：[github.com/Dogwind221/rattle-retrieval-pilot](https://github.com/Dogwind221/rattle-retrieval-pilot)。
 
 ## 目录
 
 | 路径 | 内容 |
 |---|---|
-| [ARTICLE.md](ARTICLE.md) | 面向发表的技术文章草稿 |
+| [ARTICLE.md](ARTICLE.md) | 面向发表的中文技术文章 |
+| [ARTICLE.en.md](ARTICLE.en.md) | English adaptation for dev.to |
 | [rattle/src/main.rt](rattle/src/main.rt) | 唯一的 Rattle 源码（`#![dialect(Rust)]`），约 1000 行 |
 | [rattle/Rattle.json](rattle/Rattle.json) | Rattle Foundation 包配置 |
 | [rattle/proofs/Lib.antt](rattle/proofs/Lib.antt) | 打开默认 tactic |
