@@ -1,0 +1,12 @@
+# Local business data and machine-specific artefacts: never publish these.
+fixtures/private/
+rattle-output.tsv
+*.exe
+*.log
+!evidence/**/*.log
+rattle/target/
+.vm/
+
+# Local reference snapshots and caches.
+__pycache__/
+*.pyc
