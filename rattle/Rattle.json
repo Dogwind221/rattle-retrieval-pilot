@@ -1,0 +1,12 @@
+{
+  "name": "retrieval-pilot",
+  "version": "0.1.0",
+  "crates": {
+    "retrieval_pilot": {
+      "path": ".",
+      "deps": [
+        "std"
+      ]
+    }
+  }
+}
