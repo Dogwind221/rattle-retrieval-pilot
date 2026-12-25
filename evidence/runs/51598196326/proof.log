@@ -1,0 +1,530 @@
+== version ==
+cargo rattle 0.1.0-preview.2+af85f4ed9041
+== status before ==
+retrieval-pilot v0.1.0
+
+retrieval_pilot (program, 1 file): unproved
+  not proved here: run `cargo rattle prove`
+  no-contract  retrieval_pilot::units  src/main.rt:96
+  no-contract  retrieval_pilot::is_noise  src/main.rt:104
+  no-contract  retrieval_pilot::normalize  src/main.rt:146
+  no-contract  retrieval_pilot::tokenize_units  src/main.rt:160
+  no-contract  retrieval_pilot::tokenize_text  src/main.rt:178
+  no-contract  retrieval_pilot::fnv1a_units  src/main.rt:182
+  no-contract  retrieval_pilot::strip_segment_suffix  src/main.rt:191
+  no-contract  retrieval_pilot::index_text_of  src/main.rt:217
+  no-contract  retrieval_pilot::contains_units  src/main.rt:250
+  no-contract  retrieval_pilot::read_u32  src/main.rt:281
+  no-contract  retrieval_pilot::read_bytes  src/main.rt:290
+  no-contract  retrieval_pilot::read_string  src/main.rt:297
+  no-contract  retrieval_pilot::parse_fixture  src/main.rt:304
+  no-contract  retrieval_pilot::js_round  src/main.rt:347
+  no-contract  retrieval_pilot::round6  src/main.rt:352
+  no-contract  retrieval_pilot::e6  src/main.rt:356
+  no-contract  retrieval_pilot::bool_text  src/main.rt:360
+  no-contract  retrieval_pilot::write_hit  src/main.rt:364
+  unproved     retrieval_pilot::embed_tokens  src/main.rt:387  (contract: ensures)
+  no-contract  retrieval_pilot::cosine  src/main.rt:442
+  no-contract  retrieval_pilot::parse_entity_heads  src/main.rt:457
+  no-contract  retrieval_pilot::lex_set  src/main.rt:501
+  no-contract  retrieval_pilot::build_lex  src/main.rt:517
+  no-contract  retrieval_pilot::Index::build  src/main.rt:544
+  no-contract  retrieval_pilot::Index::query_grams  src/main.rt:605
+  no-contract  retrieval_pilot::Index::bm25_scores  src/main.rt:620
+  no-contract  retrieval_pilot::Index::vector_scores  src/main.rt:645
+  no-contract  retrieval_pilot::Index::rank_of  src/main.rt:657
+  no-contract  retrieval_pilot::Index::mentioned_entities  src/main.rt:686
+  no-contract  retrieval_pilot::Index::make_hit  src/main.rt:713
+  no-contract  retrieval_pilot::Index::sort_fused  src/main.rt:728
+  unproved     retrieval_pilot::Index::search  src/main.rt:743  (contract: ensures, requires)
+  unproved     retrieval_pilot::Index::search_bm25  src/main.rt:874  (contract: ensures)
+  unproved     retrieval_pilot::Index::search_vector  src/main.rt:918  (contract: ensures)
+  no-contract  retrieval_pilot::run  src/main.rt:963
+  no-contract  retrieval_pilot::main  src/main.rt:1004
+
+0 proved, 0 proved up to assumptions, 4 unproved, 32 with no contract, 0 foreign
+every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)
+== prove ==
+    Checking the proof kit of /home/runner/work/_temp/rattle-x86_64-linux
+     Proving retrieval_pilot v0.1.0 (.)
+error: `impl-Index-search` has goals that its tactic doesn't prove
+   --> src/main.rt:743:5
+    |
+743 |     fn search(&self, query: &str, k: usize) -> Vec<Hit>
+    |     ^
+    given loop-i : impl-Index-search-loop-i → Type κ
+    given loop-p : impl-Index-search-loop-p → Type κ
+    given loop-q : impl-Index-search-loop-q → Type κ
+    given loop-r : impl-Index-search-loop-r → Type κ
+    given loop-id : impl-Index-search-loop-id → Type κ
+    given loop-p-then-guaranteed : impl-Index-search-loop-p-then-guaranteed → Type κ
+    given loop-r-in-Some : impl-Index-search-loop-r-in-Some → Type κ
+    given loop-r-then-guaranteed : impl-Index-search-loop-r-then-guaranteed → Type κ
+    given loop-q-2 : impl-Index-search-loop-q-2 → Type κ
+      -- impl-Index-search-loop-i is { this-call : ThisCall; args : { self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; }; self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; n : ℕ; bm : vec-Vec-Value Float alloc-Global-Value; ve : vec-Vec-Value Float alloc-Global-Value; rb : vec-Vec-Value ℤ alloc-Global-Value; rv : vec-Vec-Value ℤ alloc-Global-Value; ents : option-Option-Value (vec-Vec-Value string-String-Value alloc-Global-Value); fused : vec-Vec-Value Candidate-Value alloc-Global-Value; fused-initial : vec-Vec-Value Candidate-Value alloc-Global-Value; i : ℕ; i-initial : ℕ; target : Target; }
+      -- impl-Index-search-loop-p is { this-call : ThisCall; args : { self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; }; self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; n : ℕ; bm : vec-Vec-Value Float alloc-Global-Value; ve : vec-Vec-Value Float alloc-Global-Value; rb : vec-Vec-Value ℤ alloc-Global-Value; rv : vec-Vec-Value ℤ alloc-Global-Value; ents : option-Option-Value (vec-Vec-Value string-String-Value alloc-Global-Value); fused : vec-Vec-Value Candidate-Value alloc-Global-Value; fused-initial : vec-Vec-Value Candidate-Value alloc-Global-Value; i : ℕ; taken : lang-rust-collections-hash_map-HashMap-Value string-String-Value ℕ hash-build-FoldState-Value; taken-initial : lang-rust-collections-hash_map-HashMap-Value string-String-Value ℕ hash-build-FoldState-Value; p : ℕ; p-initial : ℕ; target : Target; }
+      -- impl-Index-search-loop-q is { this-call : ThisCall; args : { self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; }; self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; n : ℕ; bm : vec-Vec-Value Float alloc-Global-Value; ve : vec-Vec-Value Float alloc-Global-Value; rb : vec-Vec-Value ℤ alloc-Global-Value; rv : vec-Vec-Value ℤ alloc-Global-Value; ents : option-Option-Value (vec-Vec-Value string-String-Value alloc-Global-Value); fused : vec-Vec-Value Candidate-Value alloc-Global-Value; i : ℕ; guaranteed : Bool; e : RefValue (vec-Vec-Value string-String-Value alloc-Global-Value); out : vec-Vec-Value Candidate-Value alloc-Global-Value; out-initial : vec-Vec-Value Candidate-Value alloc-Global-Value; q : ℕ; q-initial : ℕ; target : Target; }
+      -- impl-Index-search-loop-r is { this-call : ThisCall; args : { self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; }; self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; n : ℕ; bm : vec-Vec-Value Float alloc-Global-Value; ve : vec-Vec-Value Float alloc-Global-Value; rb : vec-Vec-Value ℤ alloc-Global-Value; rv : vec-Vec-Value ℤ alloc-Global-Value; ents : option-Option-Value (vec-Vec-Value string-String-Value alloc-Global-Value); fused : vec-Vec-Value Candidate-Value alloc-Global-Value; i : ℕ; guaranteed : Bool; e : RefValue (vec-Vec-Value string-String-Value alloc-Global-Value); out : vec-Vec-Value Candidate-Value alloc-Global-Value; q : ℕ; have : vec-Vec-Value string-String-Value alloc-Global-Value; have-initial : vec-Vec-Value string-String-Value alloc-Global-Value; r-iterator : slice-iter-Iter-Value Candidate-Value; r-iterator-initial : slice-iter-Iter-Value Candidate-Value; target : Target; }
+      -- impl-Index-search-loop-id is { this-call : ThisCall; args : { self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; }; self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; n : ℕ; bm : vec-Vec-Value Float alloc-Global-Value; ve : vec-Vec-Value Float alloc-Global-Value; rb : vec-Vec-Value ℤ alloc-Global-Value; rv : vec-Vec-Value ℤ alloc-Global-Value; ents : option-Option-Value (vec-Vec-Value string-String-Value alloc-Global-Value); fused : vec-Vec-Value Candidate-Value alloc-Global-Value; i : ℕ; guaranteed : Bool; e : RefValue (vec-Vec-Value string-String-Value alloc-Global-Value); out : vec-Vec-Value Candidate-Value alloc-Global-Value; out-initial : vec-Vec-Value Candidate-Value alloc-Global-Value; q : ℕ; have : vec-Vec-Value string-String-Value alloc-Global-Value; have-initial : vec-Vec-Value string-String-Value alloc-Global-Value; id-iterator : slice-iter-Iter-Value string-String-Value; id-iterator-initial : slice-iter-Iter-Value string-String-Value; target : Target; }
+      -- impl-Index-search-loop-p-then-guaranteed is { this-call : ThisCall; args : { self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; }; self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; n : ℕ; bm : vec-Vec-Value Float alloc-Global-Value; ve : vec-Vec-Value Float alloc-Global-Value; rb : vec-Vec-Value ℤ alloc-Global-Value; rv : vec-Vec-Value ℤ alloc-Global-Value; ents : option-Option-Value (vec-Vec-Value string-String-Value alloc-Global-Value); fused : vec-Vec-Value Candidate-Value alloc-Global-Value; i : ℕ; guaranteed : Bool; e : RefValue (vec-Vec-Value string-String-Value alloc-Global-Value); out : vec-Vec-Value Candidate-Value alloc-Global-Value; q : ℕ; have : vec-Vec-Value string-String-Value alloc-Global-Value; id-iterator : slice-iter-Iter-Value string-String-Value; id : RefValue string-String-Value; found : option-Option-Value ℕ; p : ℕ; p-initial : ℕ; target : Target; }
+      -- impl-Index-search-loop-r-in-Some is { this-call : ThisCall; args : { self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; }; self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; n : ℕ; bm : vec-Vec-Value Float alloc-Global-Value; ve : vec-Vec-Value Float alloc-Global-Value; rb : vec-Vec-Value ℤ alloc-Global-Value; rv : vec-Vec-Value ℤ alloc-Global-Value; ents : option-Option-Value (vec-Vec-Value string-String-Value alloc-Global-Value); fused : vec-Vec-Value Candidate-Value alloc-Global-Value; i : ℕ; guaranteed : Bool; e : RefValue (vec-Vec-Value string-String-Value alloc-Global-Value); out : vec-Vec-Value Candidate-Value alloc-Global-Value; q : ℕ; have : vec-Vec-Value string-String-Value alloc-Global-Value; id-iterator : slice-iter-Iter-Value string-String-Value; id : RefValue string-String-Value; found : option-Option-Value ℕ; p-2 : ℕ; p : ℕ; already : Bool; already-initial : Bool; r-iterator : slice-iter-Iter-Value Candidate-Value; r-iterator-initial : slice-iter-Iter-Value Candidate-Value; target : Target; }
+      -- impl-Index-search-loop-r-then-guaranteed is { this-call : ThisCall; args : { self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; }; self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; n : ℕ; bm : vec-Vec-Value Float alloc-Global-Value; ve : vec-Vec-Value Float alloc-Global-Value; rb : vec-Vec-Value ℤ alloc-Global-Value; rv : vec-Vec-Value ℤ alloc-Global-Value; ents : option-Option-Value (vec-Vec-Value string-String-Value alloc-Global-Value); fused : vec-Vec-Value Candidate-Value alloc-Global-Value; i : ℕ; guaranteed : Bool; e : RefValue (vec-Vec-Value string-String-Value alloc-Global-Value); out : vec-Vec-Value Candidate-Value alloc-Global-Value; q : ℕ; have : vec-Vec-Value string-String-Value alloc-Global-Value; hits : vec-Vec-Value Hit-Value alloc-Global-Value; hits-initial : vec-Vec-Value Hit-Value alloc-Global-Value; r-iterator : slice-iter-Iter-Value Candidate-Value; r-iterator-initial : slice-iter-Iter-Value Candidate-Value; target : Target; }
+      -- impl-Index-search-loop-q-2 is { this-call : ThisCall; args : { self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; }; self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; n : ℕ; bm : vec-Vec-Value Float alloc-Global-Value; ve : vec-Vec-Value Float alloc-Global-Value; rb : vec-Vec-Value ℤ alloc-Global-Value; rv : vec-Vec-Value ℤ alloc-Global-Value; ents : option-Option-Value (vec-Vec-Value string-String-Value alloc-Global-Value); fused : vec-Vec-Value Candidate-Value alloc-Global-Value; i : ℕ; hits : vec-Vec-Value Hit-Value alloc-Global-Value; hits-initial : vec-Vec-Value Hit-Value alloc-Global-Value; q : ℕ; q-initial : ℕ; target : Target; }
+      this-call : ThisCall
+      args : { self : RefValue Index-Value; query : str-RefStr-Value; k : ℕ; }
+      requires : ⟦k > 0⟧ where k = args.k
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { self-chunks-facts : vec-Vec-facts Chunk-Value alloc-Global-Value target (λ item. BothFacts (string-String-facts target item.id) (BothFacts (string-String-facts target item.source_id) (BothFacts (string-String-facts target item.title) (string-String-facts target item.text)))) (λ item. NoFact) args.self.now.chunks; self-tokens-facts : vec-Vec-facts (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value) alloc-Global-Value target (λ item. vec-Vec-facts (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value target (λ item. vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 16)) (λ item. NoFact) item) (λ item. NoFact) item) (λ item. NoFact) args.self.now.tokens; self-tfs-facts : vec-Vec-facts (lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) ℕ hash-build-FoldState-Value) alloc-Global-Value target (λ item. NoFact) (λ item. NoFact) args.self.now.tfs; self-doc_len-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (address_space target)) (λ item. NoFact) args.self.now.doc_len; self-avgdl : InRange (floats (plain_float binary64)) args.self.now.avgdl; self-vectors-facts : vec-Vec-facts (vec-Vec-Value Float alloc-Global-Value) alloc-Global-Value target (λ item. vec-Vec-facts Float alloc-Global-Value target (λ item. InRange (floats (plain_float binary32)) item) (λ item. NoFact) item) (λ item. NoFact) args.self.now.vectors; self-lex-facts : vec-Vec-facts (TupleOf (cons (vec-Vec-Value ℕ alloc-Global-Value) (cons string-String-Value nil))) alloc-Global-Value target (λ item. BothFacts (vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 16)) (λ item. NoFact) item.0) (string-String-facts target item.1)) (λ item. NoFact) args.self.now.lex; query-facts : str-RefStr-facts target args.query; k : args.k < (address_space target); }
+      len-n : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = args.self.now.chunks; }, result = len-n.result; }; range : len-n.result < (address_space target); }
+      bm25_scores-bm : { result : vec-Vec-Value Float alloc-Global-Value; range-facts : vec-Vec-facts Float alloc-Global-Value target (λ item. InRange (floats (plain_float binary64)) item) (λ item. NoFact) bm25_scores-bm.result; }
+      vector_scores-ve : { result : vec-Vec-Value Float alloc-Global-Value; range-facts; }
+      deref : { result : slice-RefSlice-Value Float; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = bm25_scores-bm.result; }, result = deref.result; }; range-length : (2 * (length deref.result.now)) < (address_space target); range-items : EachItem Float (λ item. InRange (floats (plain_float binary64)) item) deref.result.now; }
+      rank_of-rb : { result : vec-Vec-Value ℤ alloc-Global-Value; range-facts; }
+      deref-2 : { result : slice-RefSlice-Value Float; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = vector_scores-ve.result; }, result = deref-2.result; }; range-length; range-items; }
+      rank_of-rv : { result : vec-Vec-Value ℤ alloc-Global-Value; range-facts; }
+      mentioned_entities-ents : { result : option-Option-Value (vec-Vec-Value string-String-Value alloc-Global-Value); range-variants : { Some : (this-field-0 : vec-Vec-Value string-String-Value alloc-Global-Value) → (mentioned_entities-ents.result ≡ option-Option-make-Some (vec-Vec-Value string-String-Value alloc-Global-Value) this-field-0) → vec-Vec-facts string-String-Value alloc-Global-Value target (λ item. string-String-facts target item) (λ item. NoFact) this-field-0; }; }
+      new-fused : { result : vec-Vec-Value Candidate-Value alloc-Global-Value; ensures : { value : ⟦result ≡ []⟧ where result = new-fused.result; }; range-facts; }
+      loop-i : { fused : vec-Vec-Value Candidate-Value alloc-Global-Value; i : ℕ; invariant : impl-Index-search.loop-i { this-call = this-call; args = args; self = args.self; query = args.query; k = args.k; n = len-n.result; bm = bm25_scores-bm.result; ve = vector_scores-ve.result; rb = rank_of-rb.result; rv = rank_of-rv.result; ents = mentioned_entities-ents.result; fused = loop-i.fused; i = loop-i.i; fused-initial = new-fused.result; i-initial = 0; target = target; }; }
+      ranges-loop-i : { fused-facts : vec-Vec-facts Candidate-Value alloc-Global-Value target (λ item. BothFacts (item.i < (address_space target)) (BothFacts (InRange (floats (plain_float binary64)) item.base) (BothFacts (InRange (floats (plain_float binary64)) item.rrf) (BothFacts (InRange (floats (plain_float binary64)) item.bm) (BothFacts (InRange (floats (plain_float binary64)) item.ve) (BothFacts (InRange (int_sort i32) item.rb) (InRange (int_sort i32) item.rv))))))) (λ item. NoFact) loop-i.fused; i : loop-i.i < (address_space target); }
+      loop-i-test : { is : loop-i.i < len-n.result; }
+      deref-3 : { result : slice-RefSlice-Value ℤ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = rank_of-rb.result; }, result = deref-3.result; }; range-length; range-items; }
+      check_bound : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-i.i, len = length deref-3.result.now; }; }
+      element-value : { value : ℤ; is : get_elem? deref-3.result.now loop-i.i ≡ Some element-value.value; }
+      ranges-value : { value : InRange (int_sort i32) element-value.value; }
+      after-if-deref-ne0 : { fused : vec-Vec-Value Candidate-Value alloc-Global-Value; branch :
+      | inl way
+        after-if-deref-ne0-2 : { branch :
+        | inl way
+          if-deref-ne0 : { is : ¬ (element-value.value ≡ pos 0); }
+        | inr way
+          if-deref-ne0 : { is : element-value.value ≡ pos 0; }
+          deref-else-deref-ne0 : { result : slice-RefSlice-Value ℤ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = rank_of-rv.result; }, result = deref-else-deref-ne0.result; }; range-length; range-items; }
+          check_bound-else-deref-ne0 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-i.i, len = length deref-else-deref-ne0.result.now; }; }
+          element-value-2 : { value : ℤ; is : get_elem? deref-else-deref-ne0.result.now loop-i.i ≡ Some element-value-2.value; }
+          ranges-value-2 : { value : InRange (int_sort i32) element-value-2.value; }
+          if-deref-ne0-else-deref-ne0 : { is : ¬ (element-value-2.value ≡ pos 0); }
+        }
+        deref-then-deref-ne0 : { result : slice-RefSlice-Value ℤ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = rank_of-rb.result; }, result = deref-then-deref-ne0.result; }; range-length; range-items; }
+        check_bound-then-deref-ne0 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-i.i, len = length deref-then-deref-ne0.result.now; }; }
+        element-value-2 : { value : ℤ; is : get_elem? deref-then-deref-ne0.result.now loop-i.i ≡ Some element-value-2.value; }
+        ranges-value-2 : { value : InRange (int_sort i32) element-value-2.value; }
+        if-deref-ne0-then-deref-ne0 : { base : Float; branch :
+        | inl way
+          if-deref-ne0-then-deref-ne0 : { is : ¬ (element-value-2.value ≡ pos 0); }
+          deref-then-deref-ne0-2 : { result : slice-RefSlice-Value ℤ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = rank_of-rb.result; }, result = deref-then-deref-ne0-2.result; }; range-length; range-items; }
+          check_bound-then-deref-ne0-2 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-i.i, len = length deref-then-deref-ne0-2.result.now; }; }
+          element-value-3 : { value : ℤ; is : get_elem? deref-then-deref-ne0-2.result.now loop-i.i ≡ Some element-value-3.value; }
+          ranges-value-3 : { value : InRange (int_sort i32) element-value-3.value; }
+          add : { result : Float; ensures : { value : canonicalize add.result ≡ float_add binary64 (converted rounding (floats (plain_float binary64)) (floats (float_or_nan binary64)) (float_of_bits binary64 4617315517961601024)).result (converted rounding (floats (plain_float binary64)) (floats (float_or_nan binary64)) (converted rounding (int_sort i32) (floats (plain_float binary64)) element-value-3.value).result).result; }; range : InRange (floats (plain_float binary64)) add.result; }
+          div : { result : Float; ensures : { value : canonicalize div.result ≡ float_div binary64 (converted rounding (floats (plain_float binary64)) (floats (float_or_nan binary64)) (float_of_bits binary64 4606281698874543309)).result (converted rounding (floats (plain_float binary64)) (floats (float_or_nan binary64)) add.result).result; }; range : InRange (floats (plain_float binary64)) div.result; }
+          add-base : { result : Float; ensures : { value : canonicalize add-base.result ≡ float_add binary64 (converted rounding (floats (plain_float binary64)) (floats (float_or_nan binary64)) (float_of_bits binary64 0)).result (converted rounding (floats (plain_float binary64)) (floats (float_or_nan binary64)) div.result).result; }; range : InRange (floats (plain_float binary64)) add-base.result; }
+          base-is : if-deref-ne0-then-deref-ne0.base ≡ add-base.result
+        | inr way
+          if-deref-ne0-then-deref-ne0 : { is : element-value-2.value ≡ pos 0; }
+          base-is : if-deref-ne0-then-deref-ne0.base ≡ float_of_bits binary64 0
+        }
+        ranges-if-deref-ne0-then-deref-ne0 : { base : InRange (floats (plain_float binary64)) if-deref-ne0-then-deref-ne0.base; }
+        deref-then-deref-ne0-3 : { result : slice-RefSlice-Value ℤ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = rank_of-rv.result; }, result = deref-then-deref-ne0-3.result; }; range-length; range-items; }
+        check_bound-then-deref-ne0-3 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-i.i, len = length deref-then-deref-ne0-3.result.now; }; }
+        element-value-3 : { value : ℤ; is : get_elem? deref-then-deref-ne0-3.result.now loop-i.i ≡ Some element-value-3.value; }
+        ranges-value-3 : { value : InRange (int_sort i32) element-value-3.value; }
+        if-deref-ne0-then-deref-ne0-2 : { base : Float; branch :
+        | inl way
+          if-deref-ne0-then-deref-ne0-2 : { is : ¬ (element-value-3.value ≡ pos 0); }
+          deref-then-deref-ne0-4 : { result : slice-RefSlice-Value ℤ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = rank_of-rv.result; }, result = deref-then-deref-ne0-4.result; }; range-length; range-items; }
+          check_bound-then-deref-ne0-4 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-i.i, len = length deref-then-deref-ne0-4.result.now; }; }
+          element-value-4 : { value : ℤ; is : get_elem? deref-then-deref-ne0-4.result.now loop-i.i ≡ Some element-value-4.value; }
+          ranges-value-4 : { value : InRange (int_sort i32) element-value-4.value; }
+          add-then-deref-ne0 : { result : Float; ensures : { value : canonicalize add-then-deref-ne0.result ≡ float_add binary64 (converted rounding (floats (plain_float binary64)) (floats (float_or_nan binary64)) (float_of_bits binary64 4617315517961601024)).result (converted rounding (floats (plain_float binary64)) (floats (float_or_nan binary64)) (converted rounding (int_sort i32) (floats (plain_float binary64)) element-value-4.value).result).result; }; range : InRange (floats (plain_float binary64)) add-then-deref-ne0.result; }
+          div-then-deref-ne0 : { result : Float; ensures : { value : canonicalize div-then-deref-ne0.result ≡ float_div binary64 (converted rounding (floats (plain_float binary64)) (floats (float_or_nan binary64)) (float_of_bits binary64 4591870180066957722)).result (converted rounding (floats (plain_float binary64)) (floats (float_or_nan binary64)) add-then-deref-ne0.result).result; }; range : InRange (floats (plain_float binary64)) div-then-deref-ne0.result; }
+          add-base-then-deref-ne0 : { result : Float; ensures : { value : canonicalize add-base-then-deref-ne0.result ≡ float_add binary64 (converted rounding (floats (plain_float binary64)) (floats (float_or_nan binary64)) if-deref-ne0-then-deref-ne0.base).result (converted rounding (floats (plain_float binary64)) (floats (float_or_nan binary64)) div-then-deref-ne0.result).result; }; range : InRange (floats (plain_float binary64)) add-base-then-deref-ne0.result; }
+          base-is : if-deref-ne0-then-deref-ne0-2.base ≡ add-base-then-deref-ne0.result
+        | inr way
+          if-deref-ne0-then-deref-ne0-2 : { is : element-value-3.value ≡ pos 0; }
+          base-is : if-deref-ne0-then-deref-ne0-2.base ≡ if-deref-ne0-then-deref-ne0.base
+        }
+        ranges-if-deref-ne0-then-deref-ne0-2 : { base : InRange (floats (plain_float binary64)) if-deref-ne0-then-deref-ne0-2.base; }
+        match-ents : { named : Bool; branch :
+        | inl way
+          in-Some : { field-0 : vec-Vec-Value string-String-Value alloc-Global-Value; is : mentioned_entities-ents.result ≡ option-Option-make-Some (vec-Vec-Value string-String-Value alloc-Global-Value) in-Some.field-0; }
+          ranges-list : { list-facts : vec-Vec-facts string-String-Value alloc-Global-Value target (λ item. string-String-facts target item) (λ item. NoFact) in-Some.field-0; }
+          deref-in-Some : { result : slice-RefSlice-Value string-String-Value; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = in-Some.field-0; }, result = deref-in-Some.result; }; range-length; range-items-facts : EachItem string-String-Value (λ item. string-String-facts target item) deref-in-Some.result.now; }
+          deref-in-Some-2 : { result : slice-RefSlice-Value Chunk-Value; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.self.now.chunks; }, result = deref-in-Some-2.result; }; range-length; range-items-id-facts : EachItem Chunk-Value (λ item. string-String-facts target item.id) deref-in-Some-2.result.now; range-items-source_id-facts : EachItem Chunk-Value (λ item. string-String-facts target item.source_id) deref-in-Some-2.result.now; range-items-title-facts : EachItem Chunk-Value (λ item. string-String-facts target item.title) deref-in-Some-2.result.now; range-items-text-facts : EachItem Chunk-Value (λ item. string-String-facts target item.text) deref-in-Some-2.result.now; }
+          check_bound-in-Some : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-i.i, len = length deref-in-Some-2.result.now; }; }
+          element-value-4 : { value : Chunk-Value; is : get_elem? deref-in-Some-2.result.now loop-i.i ≡ Some element-value-4.value; }
+          ranges-value-source_id : { value-facts : string-String-facts target element-value-4.value.source_id; }
+          contains-named : { result : Bool; }
+          named-is : match-ents.named ≡ contains-named.result
+        | inr way
+          in-None : { is : mentioned_entities-ents.result ≡ option-Option-make-None (vec-Vec-Value string-String-Value alloc-Global-Value); }
+          named-is : match-ents.named ≡ false
+        }
+        deref-then-deref-ne0-5 : { result : slice-RefSlice-Value Float; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = bm25_scores-bm.result; }, result = deref-then-deref-ne0-5.result; }; range-length; range-items; }
+        check_bound-then-deref-ne0-5 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-i.i, len = length deref-then-deref-ne0-5.result.now; }; }
+        element-value-4 : { value : Float; is : get_elem? deref-then-deref-ne0-5.result.now loop-i.i ≡ Some element-value-4.value; }
+        ranges-value-4 : { value : InRange (floats (plain_float binary64)) element-value-4.value; }
+        deref-then-deref-ne0-6 : { result : slice-RefSlice-Value Float; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = vector_scores-ve.result; }, result = deref-then-deref-ne0-6.result; }; range-length; range-items; }
+        check_bound-then-deref-ne0-6 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-i.i, len = length deref-then-deref-ne0-6.result.now; }; }
+        element-value-5 : { value : Float; is : get_elem? deref-then-deref-ne0-6.result.now loop-i.i ≡ Some element-value-5.value; }
+        ranges-value-5 : { value : InRange (floats (plain_float binary64)) element-value-5.value; }
+        deref-then-deref-ne0-7 : { result : slice-RefSlice-Value ℤ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = rank_of-rb.result; }, result = deref-then-deref-ne0-7.result; }; range-length; range-items; }
+        check_bound-then-deref-ne0-7 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-i.i, len = length deref-then-deref-ne0-7.result.now; }; }
+        element-value-6 : { value : ℤ; is : get_elem? deref-then-deref-ne0-7.result.now loop-i.i ≡ Some element-value-6.value; }
+        ranges-value-6 : { value : InRange (int_sort i32) element-value-6.value; }
+        deref-then-deref-ne0-8 : { result : slice-RefSlice-Value ℤ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = rank_of-rv.result; }, result = deref-then-deref-ne0-8.result; }; range-length; range-items; }
+        check_bound-then-deref-ne0-8 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-i.i, len = length deref-then-deref-ne0-8.result.now; }; }
+        element-value-7 : { value : ℤ; is : get_elem? deref-then-deref-ne0-8.result.now loop-i.i ≡ Some element-value-7.value; }
+        ranges-value-7 : { value : InRange (int_sort i32) element-value-7.value; }
+        borrow-push : { new : vec-Vec-Value Candidate-Value alloc-Global-Value; }
+        push : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = loop-i.fused; new = borrow-push.new; }, value = { i = loop-i.i; base = if-deref-ne0-then-deref-ne0-2.base; rrf = if-deref-ne0-then-deref-ne0-2.base; bm = element-value-4.value; ve = element-value-5.value; rb = element-value-6.value; rv = element-value-7.value; named = match-ents.named; boosted = false; }; }; }
+        ranges-returned-fused : { fused-facts; }
+        fused-is : after-if-deref-ne0.fused ≡ borrow-push.new
+      | inr way
+        if-deref-ne0 : { is : element-value.value ≡ pos 0; }
+        deref-else-deref-ne0 : { result : slice-RefSlice-Value ℤ; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = rank_of-rv.result; }, result = deref-else-deref-ne0.result; }; range-length; range-items; }
+        check_bound-else-deref-ne0 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-i.i, len = length deref-else-deref-ne0.result.now; }; }
+        element-value-2 : { value : ℤ; is : get_elem? deref-else-deref-ne0.result.now loop-i.i ≡ Some element-value-2.value; }
+        ranges-value-2 : { value : InRange (int_sort i32) element-value-2.value; }
+        if-deref-ne0-else-deref-ne0 : { is : element-value-2.value ≡ pos 0; }
+        fused-is : after-if-deref-ne0.fused ≡ loop-i.fused
+      }
+      ranges-after-if-deref-ne0 : { fused-facts; }
+      add-i : { passed : (loop-i.i + 1) < (address_space target); }
+      i : { result : ℕ; is : i.result ≡ loop-i.i + 1; range : i.result < (address_space target); }
+      -- no longer known: loop-i-test, deref-3, check_bound, element-value, ranges-value, after-if-deref-ne0, ranges-after-if-deref-ne0, add-i, i
+      loop-i-test : { is : len-n.result ≤ loop-i.i; }
+      borrow-sort_fused : { new : vec-Vec-Value Candidate-Value alloc-Global-Value; }
+      sort_fused : { result : ⊤; }
+      ranges-returned-fused : { fused-facts; }
+      is_some : { result : Bool; ensures : { value : ⟦result ≡ elim self.now [ Some _ ↦ true | None ↦ false ]⟧ where self = { now = mentioned_entities-ents.result; }, result = is_some.result; }; }
+      if-is_some : { is : is_some.result ≡ true; }
+      if-gt0 : { is : float_lt (float_of_bits binary64 0) (float_of_bits binary64 4590429028186199163) ≡ true; }
+      new-taken : { result : lang-rust-collections-hash_map-HashMap-Value string-String-Value ℕ hash-build-FoldState-Value; ensures : { value : ⟦specs.raw.size result.field-0.raw ≡ 0⟧ where result = new-taken.result; }; }
+      loop-p : { fused : vec-Vec-Value Candidate-Value alloc-Global-Value; taken : lang-rust-collections-hash_map-HashMap-Value string-String-Value ℕ hash-build-FoldState-Value; p : ℕ; invariant : impl-Index-search.loop-p { this-call = this-call; args = args; self = args.self; query = args.query; k = args.k; n = len-n.result; bm = bm25_scores-bm.result; ve = vector_scores-ve.result; rb = rank_of-rb.result; rv = rank_of-rv.result; ents = mentioned_entities-ents.result; fused = loop-p.fused; i = loop-i.i; taken = loop-p.taken; p = loop-p.p; fused-initial = borrow-sort_fused.new; taken-initial = new-taken.result; p-initial = 0; target = target; }; }
+      ranges-loop-p : { fused-facts; p : loop-p.p < (address_space target); }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = loop-p.fused; }, result = len.result; }; range : len.result < (address_space target); }
+      loop-p-test : { is : loop-p.p < len.result; }
+      deref-then-gt0 : { result : slice-RefSlice-Value Candidate-Value; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = loop-p.fused; }, result = deref-then-gt0.result; }; range-length; range-items-i : EachItem Candidate-Value (λ item. item.i < (address_space target)) deref-then-gt0.result.now; range-items-base : EachItem Candidate-Value (λ item. InRange (floats (plain_float binary64)) item.base) deref-then-gt0.result.now; range-items-rrf : EachItem Candidate-Value (λ item. InRange (floats (plain_float binary64)) item.rrf) deref-then-gt0.result.now; range-items-bm : EachItem Candidate-Value (λ item. InRange (floats (plain_float binary64)) item.bm) deref-then-gt0.result.now; range-items-ve : EachItem Candidate-Value (λ item. InRange (floats (plain_float binary64)) item.ve) deref-then-gt0.result.now; range-items-rb : EachItem Candidate-Value (λ item. InRange (int_sort i32) item.rb) deref-then-gt0.result.now; range-items-rv : EachItem Candidate-Value (λ item. InRange (int_sort i32) item.rv) deref-then-gt0.result.now; }
+      check_bound-then-gt0 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-p.p, len = length deref-then-gt0.result.now; }; }
+      element-value : { value : Candidate-Value; is : get_elem? deref-then-gt0.result.now loop-p.p ≡ Some element-value.value; }
+      if-named : { fused : vec-Vec-Value Candidate-Value alloc-Global-Value; taken : lang-rust-collections-hash_map-HashMap-Value string-String-Value ℕ hash-build-FoldState-Value; branch :
+      | inl way
+        if-named : { is : element-value.value.named ≡ true; }
+        deref-then-named : { result : slice-RefSlice-Value Chunk-Value; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.self.now.chunks; }, result = deref-then-named.result; }; range-length; range-items-id-facts; range-items-source_id-facts; range-items-title-facts; range-items-text-facts; }
+        deref-then-named-2 : { result : slice-RefSlice-Value Candidate-Value; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = loop-p.fused; }, result = deref-then-named-2.result; }; range-length; range-items-i; range-items-base; range-items-rrf; range-items-bm; range-items-ve; range-items-rb; range-items-rv; }
+        check_bound-then-named : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-p.p, len = length deref-then-named-2.result.now; }; }
+        element-value-2 : { value : Candidate-Value; is : get_elem? deref-then-named-2.result.now loop-p.p ≡ Some element-value-2.value; }
+        ranges-value-i : { value : element-value-2.value.i < (address_space target); }
+        check_bound-then-named-2 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = element-value-2.value.i, len = length deref-then-named.result.now; }; }
+        element-value-3 : { value : Chunk-Value; is : get_elem? deref-then-named.result.now element-value-2.value.i ≡ Some element-value-3.value; }
+        ranges-value-source_id : { value-facts; }
+        clone-sid : { result : string-String-Value; ensures : { value : ⟦is_clone self.now result⟧ where self = { now = element-value-3.value.source_id; }, result = clone-sid.result; }; range-facts; }
+        get : { result : option-Option-Value (RefValue ℕ); range-variants; }
+        match-get : { count : ℕ; branch :
+        | inl way
+          in-Some-get : { field-0 : RefValue ℕ; is : get.result ≡ option-Option-make-Some (RefValue ℕ) in-Some-get.field-0; }
+          ranges-x : { x : in-Some-get.field-0.now < (address_space target); }
+          count-is : match-get.count ≡ in-Some-get.field-0.now
+        | inr way
+          in-None-get : { is : get.result ≡ option-Option-make-None (RefValue ℕ); }
+          count-is : match-get.count ≡ 0
+        }
+        ranges-match-get : { count : match-get.count < (address_space target); }
+        if-count-lt2 : { fused : vec-Vec-Value Candidate-Value alloc-Global-Value; taken : lang-rust-collections-hash_map-HashMap-Value string-String-Value ℕ hash-build-FoldState-Value; sid-is_full : Bool; branch :
+        | inl way
+          if-count-lt2 : { is : match-get.count < 2; }
+          deref-then-count-lt2 : { result : slice-RefSlice-Value Candidate-Value; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = loop-p.fused; }, result = deref-then-count-lt2.result; }; range-length; range-items-i; range-items-base; range-items-rrf; range-items-bm; range-items-ve; range-items-rb; range-items-rv; }
+          check_bound-then-count-lt2 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-p.p, len = length deref-then-count-lt2.result.now; }; }
+          element-value-4 : { value : Candidate-Value; is : get_elem? deref-then-count-lt2.result.now loop-p.p ≡ Some element-value-4.value; }
+          ranges-value-base : { value : InRange (floats (plain_float binary64)) element-value-4.value.base; }
+          add-rrf : { result : Float; ensures : { value : canonicalize add-rrf.result ≡ float_add binary64 (converted rounding (floats (plain_float binary64)) (floats (float_or_nan binary64)) element-value-4.value.base).result (converted rounding (floats (plain_float binary64)) (floats (float_or_nan binary64)) (float_of_bits binary64 4590429028186199163)).result; }; range : InRange (floats (plain_float binary64)) add-rrf.result; }
+          borrow-deref_mut : { new : vec-Vec-Value Candidate-Value alloc-Global-Value; }
+          deref_mut : { result : slice-MutSlice-Value Candidate-Value; ensures : ⟦before : Self-DerefSlice.has_elements self.old result.old; after : Self-DerefSlice.has_elements self.new result.new⟧ where self = { old = loop-p.fused; new = borrow-deref_mut.new; }, result = deref_mut.result; range-last_length : length deref_mut.result.new ≡ length deref_mut.result.old; range-length; range-items-i; range-items-base; range-items-rrf; range-items-bm; range-items-ve; range-items-rb; range-items-rv; }
+          check_bound-then-count-lt2-2 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-p.p, len = length deref_mut.result.old; }; }
+          element-value-5 : { value : Candidate-Value; is : get_elem? deref_mut.result.old loop-p.p ≡ Some element-value-5.value; }
+          end-value : deref_mut.result.new ≡ set deref_mut.result.old loop-p.p { i = element-value-5.value.i; base = element-value-5.value.base; rrf = add-rrf.result; bm = element-value-5.value.bm; ve = element-value-5.value.ve; rb = element-value-5.value.rb; rv = element-value-5.value.rv; named = element-value-5.value.named; boosted = element-value-5.value.boosted; }
+          ranges-returned-fused-2 : { fused-facts; }
+          borrow-deref_mut-then-count-lt2 : { new : vec-Vec-Value Candidate-Value alloc-Global-Value; }
+          deref_mut-then-count-lt2 : { result : slice-MutSlice-Value Candidate-Value; ensures : ⟦before : Self-DerefSlice.has_elements self.old result.old; after : Self-DerefSlice.has_elements self.new result.new⟧ where self = { old = borrow-deref_mut.new; new = borrow-deref_mut-then-count-lt2.new; }, result = deref_mut-then-count-lt2.result; range-last_length; range-length; range-items-i; range-items-base; range-items-rrf; range-items-bm; range-items-ve; range-items-rb; range-items-rv; }
+          check_bound-then-count-lt2-3 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-p.p, len = length deref_mut-then-count-lt2.result.old; }; }
+          element-value-6 : { value : Candidate-Value; is : get_elem? deref_mut-then-count-lt2.result.old loop-p.p ≡ Some element-value-6.value; }
+          end-value-2 : deref_mut-then-count-lt2.result.new ≡ set deref_mut-then-count-lt2.result.old loop-p.p { i = element-value-6.value.i; base = element-value-6.value.base; rrf = element-value-6.value.rrf; bm = element-value-6.value.bm; ve = element-value-6.value.ve; rb = element-value-6.value.rb; rv = element-value-6.value.rv; named = element-value-6.value.named; boosted = true; }
+          ranges-returned-fused-3 : { fused-facts; }
+          add-then-count-lt2 : { passed : (match-get.count + 1) < (address_space target); }
+          borrow-insert : { new : lang-rust-collections-hash_map-HashMap-Value string-String-Value ℕ hash-build-FoldState-Value; }
+          insert : { result : option-Option-Value ℕ; range-variants; }
+          fused-is : if-count-lt2.fused ≡ borrow-deref_mut-then-count-lt2.new
+          taken-is : if-count-lt2.taken ≡ borrow-insert.new
+          sid-is_full-is : if-count-lt2.sid-is_full ≡ false
+        | inr way
+          if-count-lt2 : { is : 2 ≤ match-get.count; }
+          fused-is : if-count-lt2.fused ≡ loop-p.fused
+          taken-is : if-count-lt2.taken ≡ loop-p.taken
+          sid-is_full-is : if-count-lt2.sid-is_full ≡ true
+        }
+        ranges-if-count-lt2 : { fused-facts; }
+        if-sid : { branch :
+        | inl way
+          if-sid : { is : if-count-lt2.sid-is_full ≡ true; }
+          drop-sid : ⟦dropped self⟧ where self = clone-sid.result
+        | inr way
+          if-sid : { is : if-count-lt2.sid-is_full ≡ false; }
+        }
+        fused-is : if-named.fused ≡ if-count-lt2.fused
+        taken-is : if-named.taken ≡ if-count-lt2.taken
+      | inr way
+        if-named : { is : element-value.value.named ≡ false; }
+        fused-is : if-named.fused ≡ loop-p.fused
+        taken-is : if-named.taken ≡ loop-p.taken
+      }
+      ranges-if-named : { fused-facts; }
+      add-p : { passed : (loop-p.p + 1) < (address_space target); }
+      p : { result : ℕ; is : p.result ≡ loop-p.p + 1; range : p.result < (address_space target); }
+      -- no longer known: if-is_some, if-gt0, new-taken, loop-p, ranges-loop-p, len, loop-p-test, deref-then-gt0, check_bound-then-gt0, element-value, if-named, ranges-if-named, add-p, p
+      after-if-is_some : { fused : vec-Vec-Value Candidate-Value alloc-Global-Value; branch :
+      | inl way
+        if-is_some : { is : is_some.result ≡ true; }
+        if-gt0 : { is : float_lt (float_of_bits binary64 0) (float_of_bits binary64 4590429028186199163) ≡ true; }
+        new-taken : { result : lang-rust-collections-hash_map-HashMap-Value string-String-Value ℕ hash-build-FoldState-Value; ensures : { value : ⟦specs.raw.size result.field-0.raw ≡ 0⟧ where result = new-taken.result; }; }
+        loop-p : { fused : vec-Vec-Value Candidate-Value alloc-Global-Value; taken : lang-rust-collections-hash_map-HashMap-Value string-String-Value ℕ hash-build-FoldState-Value; p : ℕ; invariant : impl-Index-search.loop-p { this-call = this-call; args = args; self = args.self; query = args.query; k = args.k; n = len-n.result; bm = bm25_scores-bm.result; ve = vector_scores-ve.result; rb = rank_of-rb.result; rv = rank_of-rv.result; ents = mentioned_entities-ents.result; fused = loop-p.fused; i = loop-i.i; taken = loop-p.taken; p = loop-p.p; fused-initial = borrow-sort_fused.new; taken-initial = new-taken.result; p-initial = 0; target = target; }; }
+        ranges-loop-p : { fused-facts; p; }
+        len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = loop-p.fused; }, result = len.result; }; range : len.result < (address_space target); }
+        loop-p-test : { is : len.result ≤ loop-p.p; }
+        drop-taken : ⟦dropped self⟧ where self = loop-p.taken
+        fused-is : after-if-is_some.fused ≡ loop-p.fused
+      | inr way
+        not-then-is_some : { branch :
+        | inl way
+          if-is_some : { is : is_some.result ≡ false; }
+        | inr way
+          if-is_some : { is : is_some.result ≡ true; }
+          if-gt0 : { is : float_lt (float_of_bits binary64 0) (float_of_bits binary64 4590429028186199163) ≡ false; }
+        }
+        fused-is : after-if-is_some.fused ≡ borrow-sort_fused.new
+      }
+      ranges-after-if-is_some : { fused-facts; }
+      borrow-sort_fused-2 : { new : vec-Vec-Value Candidate-Value alloc-Global-Value; }
+      sort_fused-2 : { result : ⊤; }
+      ranges-returned-fused-2 : { fused-facts; }
+      match-ents-2 : { guaranteed : Bool; branch :
+      | inl way
+        in-Some-ents : { field-0 : vec-Vec-Value string-String-Value alloc-Global-Value; is : mentioned_entities-ents.result ≡ option-Option-make-Some (vec-Vec-Value string-String-Value alloc-Global-Value) in-Some-ents.field-0; }
+        ranges-list : { list-facts; }
+        len-in-Some : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = in-Some-ents.field-0; }, result = len-in-Some.result; }; range : len-in-Some.result < (address_space target); }
+        guaranteed : { result : Bool; is : guaranteed.result ≡ ltb 0 len-in-Some.result; }
+        guaranteed-is : match-ents-2.guaranteed ≡ guaranteed.result
+      | inr way
+        in-None-ents : { is : mentioned_entities-ents.result ≡ option-Option-make-None (vec-Vec-Value string-String-Value alloc-Global-Value); }
+        guaranteed-is : match-ents-2.guaranteed ≡ false
+      }
+      if-guaranteed : { is : match-ents-2.guaranteed ≡ true; }
+      in-Some-ents-2 : { field-0 : vec-Vec-Value string-String-Value alloc-Global-Value; is : mentioned_entities-ents.result ≡ option-Option-make-Some (vec-Vec-Value string-String-Value alloc-Global-Value) in-Some-ents-2.field-0; }
+      ranges-list : { list-facts; }
+      new-out : { result : vec-Vec-Value Candidate-Value alloc-Global-Value; ensures : { value : ⟦result ≡ []⟧ where result = new-out.result; }; range-facts; }
+      loop-q : { out : vec-Vec-Value Candidate-Value alloc-Global-Value; q : ℕ; invariant : impl-Index-search.loop-q { this-call = this-call; args = args; self = args.self; query = args.query; k = args.k; n = len-n.result; bm = bm25_scores-bm.result; ve = vector_scores-ve.result; rb = rank_of-rb.result; rv = rank_of-rv.result; ents = mentioned_entities-ents.result; fused = borrow-sort_fused-2.new; i = loop-i.i; guaranteed = match-ents-2.guaranteed; e = { now = in-Some-ents-2.field-0; }; out = loop-q.out; q = loop-q.q; out-initial = new-out.result; q-initial = 0; target = target; }; }
+      ranges-loop-q : { out-facts : vec-Vec-facts Candidate-Value alloc-Global-Value target (λ item. BothFacts (item.i < (address_space target)) (BothFacts (InRange (floats (plain_float binary64)) item.base) (BothFacts (InRange (floats (plain_float binary64)) item.rrf) (BothFacts (InRange (floats (plain_float binary64)) item.bm) (BothFacts (InRange (floats (plain_float binary64)) item.ve) (BothFacts (InRange (int_sort i32) item.rb) (InRange (int_sort i32) item.rv))))))) (λ item. NoFact) loop-q.out; q : loop-q.q < (address_space target); }
+      if-q-k : { is : loop-q.q < args.k; }
+      len-then-q-k : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = borrow-sort_fused-2.new; }, result = len-then-q-k.result; }; range : len-then-q-k.result < (address_space target); }
+      if-q-len : { is : loop-q.q < len-then-q-k.result; }
+      deref-then-q-len : { result : slice-RefSlice-Value Candidate-Value; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = borrow-sort_fused-2.new; }, result = deref-then-q-len.result; }; range-length; range-items-i; range-items-base; range-items-rrf; range-items-bm; range-items-ve; range-items-rb; range-items-rv; }
+      check_bound-then-q-len : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-q.q, len = length deref-then-q-len.result.now; }; }
+      element-value : { value : Candidate-Value; is : get_elem? deref-then-q-len.result.now loop-q.q ≡ Some element-value.value; }
+      ranges-value : { value-i : element-value.value.i < (address_space target); value-base : InRange (floats (plain_float binary64)) element-value.value.base; value-rrf : InRange (floats (plain_float binary64)) element-value.value.rrf; value-bm : InRange (floats (plain_float binary64)) element-value.value.bm; value-ve : InRange (floats (plain_float binary64)) element-value.value.ve; value-rb : InRange (int_sort i32) element-value.value.rb; value-rv : InRange (int_sort i32) element-value.value.rv; }
+      clone : { result : Candidate-Value; ensures : { value : ⟦is_clone self.now result⟧ where self = { now = element-value.value; }, result = clone.result; }; range-i : clone.result.i < (address_space target); range-base : InRange (floats (plain_float binary64)) clone.result.base; range-rrf : InRange (floats (plain_float binary64)) clone.result.rrf; range-bm : InRange (floats (plain_float binary64)) clone.result.bm; range-ve : InRange (floats (plain_float binary64)) clone.result.ve; range-rb : InRange (int_sort i32) clone.result.rb; range-rv : InRange (int_sort i32) clone.result.rv; }
+      borrow-push-then-q-len : { new : vec-Vec-Value Candidate-Value alloc-Global-Value; }
+      push-then-q-len : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = loop-q.out; new = borrow-push-then-q-len.new; }, value = clone.result; }; }
+      ranges-returned-out : { out-facts; }
+      add-q : { passed : (loop-q.q + 1) < (address_space target); }
+      q : { result : ℕ; is : q.result ≡ loop-q.q + 1; range : q.result < (address_space target); }
+      -- no longer known: if-q-k, len-then-q-k, if-q-len, deref-then-q-len, check_bound-then-q-len, element-value, ranges-value, clone, borrow-push-then-q-len, push-then-q-len, ranges-returned-out, add-q, q
+      not-then-q-k : { branch :
+      | inl way
+        if-q-k : { is : args.k ≤ loop-q.q; }
+      | inr way
+        if-q-k : { is : loop-q.q < args.k; }
+        len-then-q-k : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = borrow-sort_fused-2.new; }, result = len-then-q-k.result; }; range : len-then-q-k.result < (address_space target); }
+        if-q-len : { is : len-then-q-k.result ≤ loop-q.q; }
+      }
+      new-have : { result : vec-Vec-Value string-String-Value alloc-Global-Value; ensures : { value : ⟦result ≡ []⟧ where result = new-have.result; }; range-facts; }
+      into_iter : { result : slice-iter-Iter-Value Candidate-Value; ensures : { value : ⟦into_iter_gives self result⟧ where self = { now = loop-q.out; }, result = into_iter.result; }; }
+      loop-r : { have : vec-Vec-Value string-String-Value alloc-Global-Value; r-iterator : slice-iter-Iter-Value Candidate-Value; invariant : impl-Index-search.loop-r { this-call = this-call; args = args; self = args.self; query = args.query; k = args.k; n = len-n.result; bm = bm25_scores-bm.result; ve = vector_scores-ve.result; rb = rank_of-rb.result; rv = rank_of-rv.result; ents = mentioned_entities-ents.result; fused = borrow-sort_fused-2.new; i = loop-i.i; guaranteed = match-ents-2.guaranteed; e = { now = in-Some-ents-2.field-0; }; out = loop-q.out; q = loop-q.q; have = loop-r.have; r-iterator = loop-r.r-iterator; have-initial = new-have.result; r-iterator-initial = into_iter.result; target = target; }; }
+      ranges-loop-r : { have-facts : vec-Vec-facts string-String-Value alloc-Global-Value target (λ item. string-String-facts target item) (λ item. NoFact) loop-r.have; }
+      borrow-next : { new : slice-iter-Iter-Value Candidate-Value; }
+      next : { result : option-Option-Value (RefValue Candidate-Value); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-r.r-iterator; new = borrow-next.new; }, result = next.result; }; range-variants; }
+      in-Some-next : { field-0 : RefValue Candidate-Value; is : next.result ≡ option-Option-make-Some (RefValue Candidate-Value) in-Some-next.field-0; }
+      ranges-r : { r-i : in-Some-next.field-0.now.i < (address_space target); r-base : InRange (floats (plain_float binary64)) in-Some-next.field-0.now.base; r-rrf : InRange (floats (plain_float binary64)) in-Some-next.field-0.now.rrf; r-bm : InRange (floats (plain_float binary64)) in-Some-next.field-0.now.bm; r-ve : InRange (floats (plain_float binary64)) in-Some-next.field-0.now.ve; r-rb : InRange (int_sort i32) in-Some-next.field-0.now.rb; r-rv : InRange (int_sort i32) in-Some-next.field-0.now.rv; }
+      deref-then-guaranteed : { result : slice-RefSlice-Value Chunk-Value; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.self.now.chunks; }, result = deref-then-guaranteed.result; }; range-length; range-items-id-facts; range-items-source_id-facts; range-items-title-facts; range-items-text-facts; }
+      check_bound-then-guaranteed : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = in-Some-next.field-0.now.i, len = length deref-then-guaranteed.result.now; }; }
+      element-value : { value : Chunk-Value; is : get_elem? deref-then-guaranteed.result.now in-Some-next.field-0.now.i ≡ Some element-value.value; }
+      ranges-value-source_id : { value-facts; }
+      clone-sid-then-guaranteed : { result : string-String-Value; ensures : { value : ⟦is_clone self.now result⟧ where self = { now = element-value.value.source_id; }, result = clone-sid-then-guaranteed.result; }; range-facts; }
+      deref-then-guaranteed-2 : { result : slice-RefSlice-Value string-String-Value; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = loop-r.have; }, result = deref-then-guaranteed-2.result; }; range-length; range-items-facts; }
+      contains : { result : Bool; }
+      if-not-contains : { have : vec-Vec-Value string-String-Value alloc-Global-Value; sid-is_full : Bool; branch :
+      | inl way
+        if-not-contains : { is : contains.result ≡ false; }
+        borrow-push-then-not-contains : { new : vec-Vec-Value string-String-Value alloc-Global-Value; }
+        push-then-not-contains : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = loop-r.have; new = borrow-push-then-not-contains.new; }, value = clone-sid-then-guaranteed.result; }; }
+        ranges-returned-have : { have-facts; }
+        have-is : if-not-contains.have ≡ borrow-push-then-not-contains.new
+        sid-is_full-is : if-not-contains.sid-is_full ≡ false
+      | inr way
+        if-not-contains : { is : contains.result ≡ true; }
+        have-is : if-not-contains.have ≡ loop-r.have
+        sid-is_full-is : if-not-contains.sid-is_full ≡ true
+      }
+      ranges-if-not-contains : { have-facts; }
+      if-sid : { branch :
+      | inl way
+        if-sid : { is : if-not-contains.sid-is_full ≡ true; }
+        drop-sid : ⟦dropped self⟧ where self = clone-sid-then-guaranteed.result
+      | inr way
+        if-sid : { is : if-not-contains.sid-is_full ≡ false; }
+      }
+      -- no longer known: in-Some-next, ranges-r, deref-then-guaranteed, check_bound-then-guaranteed, element-value, ranges-value-source_id, clone-sid-then-guaranteed, deref-then-guaranteed-2, contains, if-not-contains, ranges-if-not-contains, if-sid
+      in-None-next : { is : next.result ≡ option-Option-make-None (RefValue Candidate-Value); }
+      drop-r-iterator : ⟦dropped self⟧ where self = borrow-next.new
+      into_iter-then-guaranteed : { result : slice-iter-Iter-Value string-String-Value; ensures : { value : ⟦into_iter_gives self result⟧ where self = { now = in-Some-ents-2.field-0; }, result = into_iter-then-guaranteed.result; }; }
+      loop-id : { out : vec-Vec-Value Candidate-Value alloc-Global-Value; have : vec-Vec-Value string-String-Value alloc-Global-Value; id-iterator : slice-iter-Iter-Value string-String-Value; invariant : impl-Index-search.loop-id { this-call = this-call; args = args; self = args.self; query = args.query; k = args.k; n = len-n.result; bm = bm25_scores-bm.result; ve = vector_scores-ve.result; rb = rank_of-rb.result; rv = rank_of-rv.result; ents = mentioned_entities-ents.result; fused = borrow-sort_fused-2.new; i = loop-i.i; guaranteed = match-ents-2.guaranteed; e = { now = in-Some-ents-2.field-0; }; out = loop-id.out; q = loop-q.q; have = loop-id.have; id-iterator = loop-id.id-iterator; out-initial = loop-q.out; have-initial = loop-r.have; id-iterator-initial = into_iter-then-guaranteed.result; target = target; }; }
+      ranges-loop-id : { out-facts; have-facts; }
+      borrow-next-then-guaranteed : { new : slice-iter-Iter-Value string-String-Value; }
+      next-then-guaranteed : { result : option-Option-Value (RefValue string-String-Value); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-id.id-iterator; new = borrow-next-then-guaranteed.new; }, result = next-then-guaranteed.result; }; range-variants; }
+      in-Some-next-2 : { field-0 : RefValue string-String-Value; is : next-then-guaranteed.result ≡ option-Option-make-Some (RefValue string-String-Value) in-Some-next-2.field-0; }
+      ranges-id : { id-facts : string-String-facts target in-Some-next-2.field-0.now; }
+      deref-then-guaranteed-3 : { result : slice-RefSlice-Value string-String-Value; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = loop-id.have; }, result = deref-then-guaranteed-3.result; }; range-length; range-items-facts; }
+      contains-then-guaranteed : { result : Bool; }
+      if-contains : { is : contains-then-guaranteed.result ≡ true; }
+      -- no longer known: if-contains
+      if-contains : { is : contains-then-guaranteed.result ≡ false; }
+      loop-p-then-guaranteed : { p : ℕ; invariant : impl-Index-search.loop-p-then-guaranteed { this-call = this-call; args = args; self = args.self; query = args.query; k = args.k; n = len-n.result; bm = bm25_scores-bm.result; ve = vector_scores-ve.result; rb = rank_of-rb.result; rv = rank_of-rv.result; ents = mentioned_entities-ents.result; fused = borrow-sort_fused-2.new; i = loop-i.i; guaranteed = match-ents-2.guaranteed; e = { now = in-Some-ents-2.field-0; }; out = loop-id.out; q = loop-q.q; have = loop-id.have; id-iterator = borrow-next-then-guaranteed.new; id = in-Some-next-2.field-0; found = option-Option-make-None ℕ; p = loop-p-then-guaranteed.p; p-initial = 0; target = target; }; }
+      ranges-loop-p-then-guaranteed : { p : loop-p-then-guaranteed.p < (address_space target); }
+      len-then-guaranteed : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = borrow-sort_fused-2.new; }, result = len-then-guaranteed.result; }; range : len-then-guaranteed.result < (address_space target); }
+      loop-p-then-guaranteed-test : { is : loop-p-then-guaranteed.p < len-then-guaranteed.result; }
+      deref-then-guaranteed-4 : { result : slice-RefSlice-Value Chunk-Value; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.self.now.chunks; }, result = deref-then-guaranteed-4.result; }; range-length; range-items-id-facts; range-items-source_id-facts; range-items-title-facts; range-items-text-facts; }
+      deref-then-guaranteed-5 : { result : slice-RefSlice-Value Candidate-Value; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = borrow-sort_fused-2.new; }, result = deref-then-guaranteed-5.result; }; range-length; range-items-i; range-items-base; range-items-rrf; range-items-bm; range-items-ve; range-items-rb; range-items-rv; }
+      check_bound-then-guaranteed-2 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-p-then-guaranteed.p, len = length deref-then-guaranteed-5.result.now; }; }
+      element-value : { value : Candidate-Value; is : get_elem? deref-then-guaranteed-5.result.now loop-p-then-guaranteed.p ≡ Some element-value.value; }
+      ranges-value-i : { value : element-value.value.i < (address_space target); }
+      check_bound-then-guaranteed-3 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = element-value.value.i, len = length deref-then-guaranteed-4.result.now; }; }
+      element-value-2 : { value : Chunk-Value; is : get_elem? deref-then-guaranteed-4.result.now element-value.value.i ≡ Some element-value-2.value; }
+      ranges-value-source_id : { value-facts; }
+      eq : { result : Bool; }
+      if-eq : { is : eq.result ≡ false; }
+      add-p-then-guaranteed : { passed : (loop-p-then-guaranteed.p + 1) < (address_space target); }
+      p : { result : ℕ; is : p.result ≡ loop-p-then-guaranteed.p + 1; range : p.result < (address_space target); }
+      -- no longer known: loop-p-then-guaranteed-test, deref-then-guaranteed-4, deref-then-guaranteed-5, check_bound-then-guaranteed-2, element-value, ranges-value-i, check_bound-then-guaranteed-3, element-value-2, ranges-value-source_id, eq, if-eq, add-p-then-guaranteed, p
+      after-loop-p-then-guaranteed : { found : option-Option-Value ℕ; branch :
+      | inl way
+        loop-p-then-guaranteed-test : { is : loop-p-then-guaranteed.p < len-then-guaranteed.result; }
+        deref-then-guaranteed-4 : { result : slice-RefSlice-Value Chunk-Value; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.self.now.chunks; }, result = deref-then-guaranteed-4.result; }; range-length; range-items-id-facts; range-items-source_id-facts; range-items-title-facts; range-items-text-facts; }
+        deref-then-guaranteed-5 : { result : slice-RefSlice-Value Candidate-Value; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = borrow-sort_fused-2.new; }, result = deref-then-guaranteed-5.result; }; range-length; range-items-i; range-items-base; range-items-rrf; range-items-bm; range-items-ve; range-items-rb; range-items-rv; }
+        check_bound-then-guaranteed-2 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = loop-p-then-guaranteed.p, len = length deref-then-guaranteed-5.result.now; }; }
+        element-value : { value : Candidate-Value; is : get_elem? deref-then-guaranteed-5.result.now loop-p-then-guaranteed.p ≡ Some element-value.value; }
+        ranges-value-i : { value : element-value.value.i < (address_space target); }
+        check_bound-then-guaranteed-3 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = element-value.value.i, len = length deref-then-guaranteed-4.result.now; }; }
+        element-value-2 : { value : Chunk-Value; is : get_elem? deref-then-guaranteed-4.result.now element-value.value.i ≡ Some element-value-2.value; }
+        ranges-value-source_id : { value-facts; }
+        eq : { result : Bool; }
+        if-eq : { is : eq.result ≡ true; }
+        found-is : after-loop-p-then-guaranteed.found ≡ option-Option-make-Some ℕ loop-p-then-guaranteed.p
+      | inr way
+        loop-p-then-guaranteed-test : { is : len-then-guaranteed.result ≤ loop-p-then-guaranteed.p; }
+        found-is : after-loop-p-then-guaranteed.found ≡ option-Option-make-None ℕ
+      }
+      ranges-after-loop-p-then-guaranteed : { found-variants : { Some : (this-field-0 : ℕ) → (after-loop-p-then-guaranteed.found ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (address_space target); }; }
+      in-Some-found : { field-0 : ℕ; is : after-loop-p-then-guaranteed.found ≡ option-Option-make-Some ℕ in-Some-found.field-0; }
+      ranges-p : { p : in-Some-found.field-0 < (address_space target); }
+      into_iter-in-Some : { result : slice-iter-Iter-Value Candidate-Value; ensures : { value : ⟦into_iter_gives self result⟧ where self = { now = loop-id.out; }, result = into_iter-in-Some.result; }; }
+      loop-r-in-Some : { already : Bool; r-iterator : slice-iter-Iter-Value Candidate-Value; invariant : impl-Index-search.loop-r-in-Some { this-call = this-call; args = args; self = args.self; query = args.query; k = args.k; n = len-n.result; bm = bm25_scores-bm.result; ve = vector_scores-ve.result; rb = rank_of-rb.result; rv = rank_of-rv.result; ents = mentioned_entities-ents.result; fused = borrow-sort_fused-2.new; i = loop-i.i; guaranteed = match-ents-2.guaranteed; e = { now = in-Some-ents-2.field-0; }; out = loop-id.out; q = loop-q.q; have = loop-id.have; id-iterator = borrow-next-then-guaranteed.new; id = in-Some-next-2.field-0; found = after-loop-p-then-guaranteed.found; p-2 = loop-p-then-guaranteed.p; p = in-Some-found.field-0; already = loop-r-in-Some.already; r-iterator = loop-r-in-Some.r-iterator; already-initial = false; r-iterator-initial = into_iter-in-Some.result; target = target; }; }
+      borrow-next-in-Some : { new : slice-iter-Iter-Value Candidate-Value; }
+      next-in-Some : { result : option-Option-Value (RefValue Candidate-Value); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-r-in-Some.r-iterator; new = borrow-next-in-Some.new; }, result = next-in-Some.result; }; range-variants; }
+      in-Some-next-3 : { field-0 : RefValue Candidate-Value; is : next-in-Some.result ≡ option-Option-make-Some (RefValue Candidate-Value) in-Some-next-3.field-0; }
+      ranges-r : { r-i; r-base; r-rrf; r-bm; r-ve; r-rb; r-rv; }
+      deref-in-Some-3 : { result : slice-RefSlice-Value Candidate-Value; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = borrow-sort_fused-2.new; }, result = deref-in-Some-3.result; }; range-length; range-items-i; range-items-base; range-items-rrf; range-items-bm; range-items-ve; range-items-rb; range-items-rv; }
+      check_bound-in-Some-2 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = in-Some-found.field-0, len = length deref-in-Some-3.result.now; }; }
+      element-value : { value : Candidate-Value; is : get_elem? deref-in-Some-3.result.now in-Some-found.field-0 ≡ Some element-value.value; }
+      ranges-value-i : { value : element-value.value.i < (address_space target); }
+      if-i-i : { already : Bool; branch :
+      | inl way
+        if-i-i : { is : in-Some-next-3.field-0.now.i ≡ element-value.value.i; }
+        already-is : if-i-i.already ≡ true
+      | inr way
+        if-i-i : { is : ¬ (in-Some-next-3.field-0.now.i ≡ element-value.value.i); }
+        already-is : if-i-i.already ≡ loop-r-in-Some.already
+      }
+      -- no longer known: in-Some-found, ranges-p, into_iter-in-Some, loop-r-in-Some, borrow-next-in-Some, next-in-Some, in-Some-next-3, ranges-r, deref-in-Some-3, check_bound-in-Some-2, element-value, ranges-value-i, if-i-i
+      after-match-found : { out : vec-Vec-Value Candidate-Value alloc-Global-Value; have : vec-Vec-Value string-String-Value alloc-Global-Value; branch :
+      | inl way
+        in-Some-found : { field-0 : ℕ; is : after-loop-p-then-guaranteed.found ≡ option-Option-make-Some ℕ in-Some-found.field-0; }
+        ranges-p : { p : in-Some-found.field-0 < (address_space target); }
+        into_iter-in-Some : { result : slice-iter-Iter-Value Candidate-Value; ensures : { value : ⟦into_iter_gives self result⟧ where self = { now = loop-id.out; }, result = into_iter-in-Some.result; }; }
+        loop-r-in-Some : { already : Bool; r-iterator : slice-iter-Iter-Value Candidate-Value; invariant : impl-Index-search.loop-r-in-Some { this-call = this-call; args = args; self = args.self; query = args.query; k = args.k; n = len-n.result; bm = bm25_scores-bm.result; ve = vector_scores-ve.result; rb = rank_of-rb.result; rv = rank_of-rv.result; ents = mentioned_entities-ents.result; fused = borrow-sort_fused-2.new; i = loop-i.i; guaranteed = match-ents-2.guaranteed; e = { now = in-Some-ents-2.field-0; }; out = loop-id.out; q = loop-q.q; have = loop-id.have; id-iterator = borrow-next-then-guaranteed.new; id = in-Some-next-2.field-0; found = after-loop-p-then-guaranteed.found; p-2 = loop-p-then-guaranteed.p; p = in-Some-found.field-0; already = loop-r-in-Some.already; r-iterator = loop-r-in-Some.r-iterator; already-initial = false; r-iterator-initial = into_iter-in-Some.result; target = target; }; }
+        borrow-next-in-Some : { new : slice-iter-Iter-Value Candidate-Value; }
+        next-in-Some : { result : option-Option-Value (RefValue Candidate-Value); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-r-in-Some.r-iterator; new = borrow-next-in-Some.new; }, result = next-in-Some.result; }; range-variants; }
+        in-None-next-2 : { is : next-in-Some.result ≡ option-Option-make-None (RefValue Candidate-Value); }
+        drop-r-iterator-2 : ⟦dropped self⟧ where self = borrow-next-in-Some.new
+        if-not-already : { out : vec-Vec-Value Candidate-Value alloc-Global-Value; have : vec-Vec-Value string-String-Value alloc-Global-Value; branch :
+        | inl way
+          if-not-already : { is : loop-r-in-Some.already ≡ false; }
+          len-then-not-already : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = loop-id.out; }, result = len-then-not-already.result; }; range : len-then-not-already.result < (address_space target); }
+          if-len-k : { out : vec-Vec-Value Candidate-Value alloc-Global-Value; branch :
+          | inl way
+            if-len-k : { is : args.k ≤ len-then-not-already.result; }
+            borrow-pop : { new : vec-Vec-Value Candidate-Value alloc-Global-Value; }
+            pop : { result : option-Option-Value Candidate-Value; ensures : ⟦last : result ≡ specs.vec.get_elem? self.old (length self.old - 1); rest : self.new ≡ take (length self.old - 1) self.old; some : result ≡ None → length self.old ≡ 0⟧ where self = { old = loop-id.out; new = borrow-pop.new; }, result = pop.result; range-variants; }
+            ranges-returned-out : { out-facts; }
+            out-is : if-len-k.out ≡ borrow-pop.new
+          | inr way
+            if-len-k : { is : len-then-not-already.result < args.k; }
+            out-is : if-len-k.out ≡ loop-id.out
+          }
+          ranges-if-len-k : { out-facts; }
+          deref-then-not-already : { result : slice-RefSlice-Value Candidate-Value; ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = borrow-sort_fused-2.new; }, result = deref-then-not-already.result; }; range-length; range-items-i; range-items-base; range-items-rrf; range-items-bm; range-items-ve; range-items-rb; range-items-rv; }
+          check_bound-then-not-already : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = in-Some-found.field-0, len = length deref-then-not-already.result.now; }; }
+          element-value : { value : Candidate-Value; is : get_elem? deref-then-not-already.result.now in-Some-found.field-0 ≡ Some element-value.value; }
+          ranges-value : { value-i; value-base; value-rrf; value-bm; value-ve; value-rb; value-rv; }
+          clone-then-not-already : { result : Candidate-Value; ensures : { value : ⟦is_clone self.now result⟧ where self = { now = element-value.value; }, result = clone-then-not-already.result; }; range-i; range-base; range-rrf; range-bm; range-ve; range-rb; range-rv; }
+          borrow-push-then-not-already : { new : vec-Vec-Value Candidate-Value alloc-Global-Value; }
+          push-then-not-already : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = if-len-k.out; new = borrow-push-then-not-already.new; }, value = clone-then-not-already.result; }; }
+          ranges-returned-out : { out-facts; }
+          clone-then-not-already-2 : { result : string-String-Value; ensures : { value : ⟦is_clone self.now result⟧ where self = in-Some-next-2.field-0, result = clone-then-not-already-2.result; }; range-facts; }
+          borrow-push-then-not-already-2 : { new : vec-Vec-Value string-String-Value alloc-Global-Value; }
+          push-then-not-already-2 : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = loop-id.have; new = borrow-push-then-not-already-2.new; }, value = clone-then-not-already-2.result; }; }
+          ranges-returned-have : { have-facts; }
+          out-is : if-not-already.out ≡ borrow-push-then-not-already.new
+          have-is : if-not-already.have ≡ borrow-push-then-not-already-2.new
+        | inr way
+          if-not-already : { is : loop-r-in-Some.already ≡ true; }
+          out-is : if-not-already.out ≡ loop-id.out
+          have-is : if-not-already.have ≡ loop-id.have
+        }
+        ranges-if-not-already : { out-facts; have-facts; }
+        out-is : after-match-found.out ≡ if-not-already.out
+        have-is : after-match-found.have ≡ if-not-already.have
+      | inr way
+        in-None-found : { is : after-loop-p-then-guaranteed.found ≡ option-Option-make-None ℕ; }
+        out-is : after-match-found.out ≡ loop-id.out
+        have-is : after-match-found.have ≡ loop-id.have
+      }
+      ranges-after-match-found : { out-facts; have-facts; }
+      -- no longer known: in-Some-next-2, ranges-id, deref-then-guaranteed-3, contains-then-guaranteed, if-contains, loop-p-then-guaranteed, ranges-loop-p-then-guaranteed, len-then-guaranteed, after-loop-p-then-guaranteed, ranges-after-loop-p-then-guaranteed, after-match-found, ranges-after-match-found
+      in-None-next-3 : { is : next-then-guaranteed.result ≡ option-Option-make-None (RefValue string-String-Value); }
+      drop-id-iterator : ⟦dropped self⟧ where self = borrow-next-then-guaranteed.new
+      borrow-sort_fused-then-guaranteed : { new : vec-Vec-Value Candidate-Value alloc-Global-Value; }
+      sort_fused-then-guaranteed : { result : ⊤; }
+      ranges-returned-out : { out-facts; }
+      new-hits : { result : vec-Vec-Value Hit-Value alloc-Global-Value; ensures : { value : ⟦result ≡ []⟧ where result = new-hits.result; }; range-facts; }
+      into_iter-then-guaranteed-2 : { result : slice-iter-Iter-Value Candidate-Value; ensures : { value : ⟦into_iter_gives self result⟧ where self = { now = borrow-sort_fused-then-guaranteed.new; }, result = into_iter-then-guaranteed-2.result; }; }
+    goal loop-r-then-guaranteed-init, line 859 : impl-Index-search.loop-r-then-guaranteed { this-call = this-call; args = args; self = args.self; query = args.query; k = args.k; n = len-n.result; bm = bm25_scores-bm.result; ve = vector_scores-ve.result; rb = rank_of-rb.result; rv = rank_of-rv.result; ents = mentioned_entities-ents.result; fused = borrow-sort_fused-2.new; i = loop-i.i; guaranteed = match-ents-2.guaranteed; e = { now = in-Some-ents-2.field-0; }; out = borrow-sort_fused-then-guaranteed.new; q = loop-q.q; have = loop-id.have; hits = new-hits.result; r-iterator = into_iter-then-guaranteed-2.result; hits-initial = new-hits.result; r-iterator-initial = into_iter-then-guaranteed-2.result; target = target; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.retrieval_pilot.crate.needs use impl-Index-search-loop-r-then-guaranteed-init-goal
+      pub impl-Index-search-loop-r-then-guaranteed-init {𝓁} : impl-Index-search-loop-r-then-guaranteed-init-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      impl-Index-search-loop-r-then-guaranteed-init known = grind_qf
+
+found 1 error
+error: the theorem of `retrieval_pilot` failed, so nothing is proved
