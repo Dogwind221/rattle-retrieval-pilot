@@ -1,0 +1,47 @@
+name: rattle-proof
+
+on:
+  workflow_dispatch:
+
+jobs:
+  prove:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Rattle Foundation preview.2 for Linux
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o rattle-x86_64-linux.tar.xz \
+            https://github.com/rattle-foundation/rattle/releases/download/v0.1.0-preview.2/rattle-x86_64-linux.tar.xz
+          echo "66f6d9ab1eab50afab4fb327db193996cc01487e0e582042742ddf9201189d79  rattle-x86_64-linux.tar.xz" | sha256sum -c -
+          tar -xJf rattle-x86_64-linux.tar.xz
+          echo "$RUNNER_TEMP/rattle-x86_64-linux" >> "$GITHUB_PATH"
+
+      - name: Prove retrieval pilot
+        working-directory: rattle
+        run: |
+          set -o pipefail
+          set +e
+          {
+            echo "== version =="
+            cargo-rattle --version
+            echo "== status before =="
+            cargo-rattle status || true
+            echo "== prove =="
+            cargo-rattle prove
+            rc=$?
+            echo "== status after =="
+            cargo-rattle status || true
+            exit $rc
+          } 2>&1 | tee proof.log
+          exit ${PIPESTATUS[0]}
+
+      - name: Upload proof log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rattle-proof-log
+          path: rattle/proof.log
