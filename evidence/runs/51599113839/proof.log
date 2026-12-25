@@ -1,0 +1,97 @@
+== version ==
+cargo rattle 0.1.0-preview.2+af85f4ed9041
+== status before ==
+retrieval-pilot v0.1.0
+
+retrieval_pilot (program, 1 file): unproved
+  not proved here: run `cargo rattle prove`
+  no-contract  retrieval_pilot::units  src/main.rt:96
+  no-contract  retrieval_pilot::is_noise  src/main.rt:104
+  no-contract  retrieval_pilot::normalize  src/main.rt:146
+  no-contract  retrieval_pilot::tokenize_units  src/main.rt:160
+  no-contract  retrieval_pilot::tokenize_text  src/main.rt:178
+  no-contract  retrieval_pilot::fnv1a_units  src/main.rt:182
+  no-contract  retrieval_pilot::strip_segment_suffix  src/main.rt:191
+  no-contract  retrieval_pilot::index_text_of  src/main.rt:217
+  no-contract  retrieval_pilot::contains_units  src/main.rt:250
+  no-contract  retrieval_pilot::read_u32  src/main.rt:281
+  no-contract  retrieval_pilot::read_bytes  src/main.rt:290
+  no-contract  retrieval_pilot::read_string  src/main.rt:297
+  no-contract  retrieval_pilot::parse_fixture  src/main.rt:304
+  no-contract  retrieval_pilot::js_round  src/main.rt:347
+  no-contract  retrieval_pilot::round6  src/main.rt:352
+  no-contract  retrieval_pilot::e6  src/main.rt:356
+  no-contract  retrieval_pilot::bool_text  src/main.rt:360
+  no-contract  retrieval_pilot::write_hit  src/main.rt:364
+  unproved     retrieval_pilot::embed_tokens  src/main.rt:387  (contract: ensures)
+  no-contract  retrieval_pilot::cosine  src/main.rt:442
+  no-contract  retrieval_pilot::parse_entity_heads  src/main.rt:457
+  no-contract  retrieval_pilot::lex_set  src/main.rt:501
+  no-contract  retrieval_pilot::build_lex  src/main.rt:517
+  no-contract  retrieval_pilot::Index::build  src/main.rt:544
+  no-contract  retrieval_pilot::Index::query_grams  src/main.rt:605
+  no-contract  retrieval_pilot::Index::bm25_scores  src/main.rt:620
+  no-contract  retrieval_pilot::Index::vector_scores  src/main.rt:645
+  no-contract  retrieval_pilot::Index::rank_of  src/main.rt:657
+  no-contract  retrieval_pilot::Index::mentioned_entities  src/main.rt:686
+  no-contract  retrieval_pilot::Index::make_hit  src/main.rt:713
+  unproved     retrieval_pilot::Index::sort_fused  src/main.rt:728  (contract: ensures)
+  unproved     retrieval_pilot::Index::search  src/main.rt:745  (contract: ensures, requires)
+  unproved     retrieval_pilot::Index::search_bm25  src/main.rt:876  (contract: ensures)
+  unproved     retrieval_pilot::Index::search_vector  src/main.rt:920  (contract: ensures)
+  no-contract  retrieval_pilot::run  src/main.rt:965
+  no-contract  retrieval_pilot::main  src/main.rt:1006
+
+0 proved, 0 proved up to assumptions, 5 unproved, 31 with no contract, 0 foreign
+every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)
+== prove ==
+    Checking the proof kit of /home/runner/work/_temp/rattle-x86_64-linux
+     Proving retrieval_pilot v0.1.0 (.)
+     Proving the program `retrieval_pilot` as a whole
+      Proved `retrieval_pilot` (5 steps, 16.1s)
+        Made the proved program target/prove/bin/retrieval_pilot
+note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
+== status after ==
+retrieval-pilot v0.1.0
+
+retrieval_pilot (program, 1 file): proved
+  covered by the verdict of `retrieval_pilot`
+  no-contract  retrieval_pilot::units  src/main.rt:96
+  no-contract  retrieval_pilot::is_noise  src/main.rt:104
+  no-contract  retrieval_pilot::normalize  src/main.rt:146
+  no-contract  retrieval_pilot::tokenize_units  src/main.rt:160
+  no-contract  retrieval_pilot::tokenize_text  src/main.rt:178
+  no-contract  retrieval_pilot::fnv1a_units  src/main.rt:182
+  no-contract  retrieval_pilot::strip_segment_suffix  src/main.rt:191
+  no-contract  retrieval_pilot::index_text_of  src/main.rt:217
+  no-contract  retrieval_pilot::contains_units  src/main.rt:250
+  no-contract  retrieval_pilot::read_u32  src/main.rt:281
+  no-contract  retrieval_pilot::read_bytes  src/main.rt:290
+  no-contract  retrieval_pilot::read_string  src/main.rt:297
+  no-contract  retrieval_pilot::parse_fixture  src/main.rt:304
+  no-contract  retrieval_pilot::js_round  src/main.rt:347
+  no-contract  retrieval_pilot::round6  src/main.rt:352
+  no-contract  retrieval_pilot::e6  src/main.rt:356
+  no-contract  retrieval_pilot::bool_text  src/main.rt:360
+  no-contract  retrieval_pilot::write_hit  src/main.rt:364
+  proved       retrieval_pilot::embed_tokens  src/main.rt:387  (contract: ensures)
+  no-contract  retrieval_pilot::cosine  src/main.rt:442
+  no-contract  retrieval_pilot::parse_entity_heads  src/main.rt:457
+  no-contract  retrieval_pilot::lex_set  src/main.rt:501
+  no-contract  retrieval_pilot::build_lex  src/main.rt:517
+  no-contract  retrieval_pilot::Index::build  src/main.rt:544
+  no-contract  retrieval_pilot::Index::query_grams  src/main.rt:605
+  no-contract  retrieval_pilot::Index::bm25_scores  src/main.rt:620
+  no-contract  retrieval_pilot::Index::vector_scores  src/main.rt:645
+  no-contract  retrieval_pilot::Index::rank_of  src/main.rt:657
+  no-contract  retrieval_pilot::Index::mentioned_entities  src/main.rt:686
+  no-contract  retrieval_pilot::Index::make_hit  src/main.rt:713
+  proved       retrieval_pilot::Index::sort_fused  src/main.rt:728  (contract: ensures)
+  proved       retrieval_pilot::Index::search  src/main.rt:745  (contract: ensures, requires)
+  proved       retrieval_pilot::Index::search_bm25  src/main.rt:876  (contract: ensures)
+  proved       retrieval_pilot::Index::search_vector  src/main.rt:920  (contract: ensures)
+  no-contract  retrieval_pilot::run  src/main.rt:965
+  no-contract  retrieval_pilot::main  src/main.rt:1006
+
+5 proved, 0 proved up to assumptions, 0 unproved, 31 with no contract, 0 foreign
+every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)
