@@ -1,0 +1,134 @@
+== version ==
+cargo rattle 0.1.0-preview.2+af85f4ed9041
+== status before ==
+retrieval-pilot v0.1.0
+
+retrieval_pilot (program, 1 file): unproved
+  not proved here: run `cargo rattle prove`
+  no-contract  retrieval_pilot::units  src/main.rt:96
+  no-contract  retrieval_pilot::is_noise  src/main.rt:104
+  no-contract  retrieval_pilot::normalize  src/main.rt:146
+  no-contract  retrieval_pilot::tokenize_units  src/main.rt:160
+  no-contract  retrieval_pilot::tokenize_text  src/main.rt:178
+  no-contract  retrieval_pilot::fnv1a_units  src/main.rt:182
+  no-contract  retrieval_pilot::strip_segment_suffix  src/main.rt:191
+  no-contract  retrieval_pilot::index_text_of  src/main.rt:217
+  no-contract  retrieval_pilot::contains_units  src/main.rt:250
+  no-contract  retrieval_pilot::read_u32  src/main.rt:281
+  no-contract  retrieval_pilot::read_bytes  src/main.rt:290
+  no-contract  retrieval_pilot::read_string  src/main.rt:297
+  no-contract  retrieval_pilot::parse_fixture  src/main.rt:304
+  no-contract  retrieval_pilot::js_round  src/main.rt:347
+  no-contract  retrieval_pilot::round6  src/main.rt:352
+  no-contract  retrieval_pilot::e6  src/main.rt:356
+  no-contract  retrieval_pilot::bool_text  src/main.rt:360
+  no-contract  retrieval_pilot::write_hit  src/main.rt:364
+  unproved     retrieval_pilot::embed_tokens  src/main.rt:387  (contract: ensures)
+  no-contract  retrieval_pilot::cosine  src/main.rt:442
+  no-contract  retrieval_pilot::parse_entity_heads  src/main.rt:457
+  no-contract  retrieval_pilot::lex_set  src/main.rt:501
+  no-contract  retrieval_pilot::build_lex  src/main.rt:517
+  no-contract  retrieval_pilot::Index::build  src/main.rt:544
+  no-contract  retrieval_pilot::Index::query_grams  src/main.rt:605
+  no-contract  retrieval_pilot::Index::bm25_scores  src/main.rt:620
+  no-contract  retrieval_pilot::Index::vector_scores  src/main.rt:645
+  no-contract  retrieval_pilot::Index::rank_of  src/main.rt:657
+  no-contract  retrieval_pilot::Index::mentioned_entities  src/main.rt:686
+  no-contract  retrieval_pilot::Index::make_hit  src/main.rt:713
+  no-contract  retrieval_pilot::Index::sort_fused  src/main.rt:728
+  no-contract  retrieval_pilot::Index::search  src/main.rt:743
+  no-contract  retrieval_pilot::Index::search_bm25  src/main.rt:871
+  no-contract  retrieval_pilot::Index::search_vector  src/main.rt:913
+  no-contract  retrieval_pilot::run  src/main.rt:956
+  no-contract  retrieval_pilot::main  src/main.rt:992
+
+0 proved, 0 proved up to assumptions, 1 unproved, 35 with no contract, 0 foreign
+every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)
+== prove ==
+    Checking the proof kit of /home/runner/work/_temp/rattle-x86_64-linux
+     Proving retrieval_pilot v0.1.0 (.)
+error: `embed_tokens` has goals that its tactic doesn't prove
+   --> src/main.rt:387:1
+    |
+387 | fn embed_tokens(tokens: &[Gram], idf: &HashMap<Gram, f64>, binary_tf: bool) -> Vec<f32>
+    | ^
+    given loop-g : embed_tokens-loop-g → Type κ
+    given loop-g-2 : embed_tokens-loop-g-2 → Type κ
+    given loop-g-3 : embed_tokens-loop-g-3 → Type κ
+    given loop-i : embed_tokens-loop-i → Type κ
+    given loop-i-then-norm-gt0 : embed_tokens-loop-i-then-norm-gt0 → Type κ
+      -- embed_tokens-loop-g is { this-call : ThisCall; args : { tokens : slice-RefSlice-Value (vec-Vec-Value ℕ alloc-Global-Value); idf : RefValue (lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) Float hash-build-FoldState-Value); binary_tf : Bool; }; tokens : slice-RefSlice-Value (vec-Vec-Value ℕ alloc-Global-Value); idf : RefValue (lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) Float hash-build-FoldState-Value); binary_tf : Bool; counts : lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) ℕ hash-build-FoldState-Value; counts-initial : lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) ℕ hash-build-FoldState-Value; order : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; order-initial : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; g-iterator : slice-iter-Iter-Value (vec-Vec-Value ℕ alloc-Global-Value); g-iterator-initial : slice-iter-Iter-Value (vec-Vec-Value ℕ alloc-Global-Value); target : Target; }
+      -- embed_tokens-loop-g-2 is { this-call : ThisCall; args : { tokens : slice-RefSlice-Value (vec-Vec-Value ℕ alloc-Global-Value); idf : RefValue (lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) Float hash-build-FoldState-Value); binary_tf : Bool; }; tokens : slice-RefSlice-Value (vec-Vec-Value ℕ alloc-Global-Value); idf : RefValue (lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) Float hash-build-FoldState-Value); binary_tf : Bool; counts : lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) ℕ hash-build-FoldState-Value; order : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; items : vec-Vec-Value (TupleOf (cons (vec-Vec-Value ℕ alloc-Global-Value) (cons Float nil))) alloc-Global-Value; items-initial : vec-Vec-Value (TupleOf (cons (vec-Vec-Value ℕ alloc-Global-Value) (cons Float nil))) alloc-Global-Value; g-iterator : slice-iter-Iter-Value (vec-Vec-Value ℕ alloc-Global-Value); g-iterator-initial : slice-iter-Iter-Value (vec-Vec-Value ℕ alloc-Global-Value); target : Target; }
+      -- embed_tokens-loop-g-3 is { this-call : ThisCall; args : { tokens : slice-RefSlice-Value (vec-Vec-Value ℕ alloc-Global-Value); idf : RefValue (lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) Float hash-build-FoldState-Value); binary_tf : Bool; }; tokens : slice-RefSlice-Value (vec-Vec-Value ℕ alloc-Global-Value); idf : RefValue (lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) Float hash-build-FoldState-Value); counts : lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) ℕ hash-build-FoldState-Value; order : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; items : vec-Vec-Value (TupleOf (cons (vec-Vec-Value ℕ alloc-Global-Value) (cons Float nil))) alloc-Global-Value; vec : vec-Vec-Value Float alloc-Global-Value; vec-initial : vec-Vec-Value Float alloc-Global-Value; g-iterator : slice-iter-Iter-Value (TupleOf (cons (vec-Vec-Value ℕ alloc-Global-Value) (cons Float nil))); g-iterator-initial : slice-iter-Iter-Value (TupleOf (cons (vec-Vec-Value ℕ alloc-Global-Value) (cons Float nil))); target : Target; }
+      -- embed_tokens-loop-i is { this-call : ThisCall; args : { tokens : slice-RefSlice-Value (vec-Vec-Value ℕ alloc-Global-Value); idf : RefValue (lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) Float hash-build-FoldState-Value); binary_tf : Bool; }; tokens : slice-RefSlice-Value (vec-Vec-Value ℕ alloc-Global-Value); idf : RefValue (lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) Float hash-build-FoldState-Value); counts : lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) ℕ hash-build-FoldState-Value; order : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; items : vec-Vec-Value (TupleOf (cons (vec-Vec-Value ℕ alloc-Global-Value) (cons Float nil))) alloc-Global-Value; vec : vec-Vec-Value Float alloc-Global-Value; norm : Float; norm-initial : Float; i : ℕ; i-initial : ℕ; target : Target; }
+      -- embed_tokens-loop-i-then-norm-gt0 is { this-call : ThisCall; args : { tokens : slice-RefSlice-Value (vec-Vec-Value ℕ alloc-Global-Value); idf : RefValue (lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) Float hash-build-FoldState-Value); binary_tf : Bool; }; tokens : slice-RefSlice-Value (vec-Vec-Value ℕ alloc-Global-Value); idf : RefValue (lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) Float hash-build-FoldState-Value); counts : lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) ℕ hash-build-FoldState-Value; order : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; items : vec-Vec-Value (TupleOf (cons (vec-Vec-Value ℕ alloc-Global-Value) (cons Float nil))) alloc-Global-Value; vec : vec-Vec-Value Float alloc-Global-Value; vec-initial : vec-Vec-Value Float alloc-Global-Value; norm : Float; i : ℕ; i-initial : ℕ; target : Target; }
+      -- each loop's invariant is ⊤ until Invariants.antt gives these
+      this-call : ThisCall
+      args : { tokens : slice-RefSlice-Value (vec-Vec-Value ℕ alloc-Global-Value); idf : RefValue (lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) Float hash-build-FoldState-Value); binary_tf : Bool; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { tokens-length : (length args.tokens.now) < (address_space target); tokens-items-facts : EachItem (vec-Vec-Value ℕ alloc-Global-Value) (λ item. vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 16)) (λ item. NoFact) item) args.tokens.now; }
+      new-counts : { result : lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) ℕ hash-build-FoldState-Value; ensures : { value : ⟦specs.raw.size result.field-0.raw ≡ 0⟧ where result = new-counts.result; }; }
+      new-order : { result : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; ensures : { value : ⟦result ≡ []⟧ where result = new-order.result; }; range-facts : vec-Vec-facts (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value target (λ item. vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 16)) (λ item. NoFact) item) (λ item. NoFact) new-order.result; }
+      into_iter : { result : slice-iter-Iter-Value (vec-Vec-Value ℕ alloc-Global-Value); ensures : { value : ⟦into_iter_gives self result⟧ where self = args.tokens, result = into_iter.result; }; }
+      loop-g : { counts : lang-rust-collections-hash_map-HashMap-Value (vec-Vec-Value ℕ alloc-Global-Value) ℕ hash-build-FoldState-Value; order : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; g-iterator : slice-iter-Iter-Value (vec-Vec-Value ℕ alloc-Global-Value); invariant : ⊤; }
+      ranges-loop-g : { order-facts : vec-Vec-facts (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value target (λ item. vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 16)) (λ item. NoFact) item) (λ item. NoFact) loop-g.order; }
+      borrow-next : { new : slice-iter-Iter-Value (vec-Vec-Value ℕ alloc-Global-Value); }
+      next : { result : option-Option-Value (RefValue (vec-Vec-Value ℕ alloc-Global-Value)); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-g.g-iterator; new = borrow-next.new; }, result = next.result; }; range-variants : { Some : (this-field-0 : RefValue (vec-Vec-Value ℕ alloc-Global-Value)) → (next.result ≡ option-Option-make-Some (RefValue (vec-Vec-Value ℕ alloc-Global-Value)) this-field-0) → vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 16)) (λ item. NoFact) this-field-0.now; }; }
+      in-None : { is : next.result ≡ option-Option-make-None (RefValue (vec-Vec-Value ℕ alloc-Global-Value)); }
+      drop-g-iterator : ⟦dropped self⟧ where self = borrow-next.new
+      new-items : { result : vec-Vec-Value (TupleOf (cons (vec-Vec-Value ℕ alloc-Global-Value) (cons Float nil))) alloc-Global-Value; ensures : { value : ⟦result ≡ []⟧ where result = new-items.result; }; range-facts; }
+      into_iter-2 : { result : slice-iter-Iter-Value (vec-Vec-Value ℕ alloc-Global-Value); ensures : { value : ⟦into_iter_gives self result⟧ where self = { now = loop-g.order; }, result = into_iter-2.result; }; }
+      loop-g-2 : { items : vec-Vec-Value (TupleOf (cons (vec-Vec-Value ℕ alloc-Global-Value) (cons Float nil))) alloc-Global-Value; g-iterator : slice-iter-Iter-Value (vec-Vec-Value ℕ alloc-Global-Value); invariant : ⊤; }
+      ranges-loop-g-2 : { items-facts : vec-Vec-facts (TupleOf (cons (vec-Vec-Value ℕ alloc-Global-Value) (cons Float nil))) alloc-Global-Value target (λ item. BothFacts (vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 16)) (λ item. NoFact) item.0) (InRange (floats (plain_float binary64)) item.1)) (λ item. NoFact) loop-g-2.items; }
+      borrow-next-2 : { new : slice-iter-Iter-Value (vec-Vec-Value ℕ alloc-Global-Value); }
+      next-2 : { result : option-Option-Value (RefValue (vec-Vec-Value ℕ alloc-Global-Value)); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-g-2.g-iterator; new = borrow-next-2.new; }, result = next-2.result; }; range-variants; }
+      in-None-next : { is : next-2.result ≡ option-Option-make-None (RefValue (vec-Vec-Value ℕ alloc-Global-Value)); }
+      drop-g-iterator-2 : ⟦dropped self⟧ where self = borrow-next-2.new
+      vec!from_zero-vec : { result : vec-Vec-Value Float alloc-Global-Value; ensures : ⟦elements : result ≡ specs.vec.replicate len value; len : length result ≡ len⟧ where value = float_of_bits binary32 0, len = 512, result = vec!from_zero-vec.result; range-facts; }
+      into_iter-3 : { result : slice-iter-Iter-Value (TupleOf (cons (vec-Vec-Value ℕ alloc-Global-Value) (cons Float nil))); ensures : { value : ⟦into_iter_gives self result⟧ where self = { now = loop-g-2.items; }, result = into_iter-3.result; }; }
+      loop-g-3 : { vec : vec-Vec-Value Float alloc-Global-Value; g-iterator : slice-iter-Iter-Value (TupleOf (cons (vec-Vec-Value ℕ alloc-Global-Value) (cons Float nil))); invariant : ⊤; }
+      ranges-loop-g-3 : { vec-facts : vec-Vec-facts Float alloc-Global-Value target (λ item. InRange (floats (plain_float binary32)) item) (λ item. NoFact) loop-g-3.vec; }
+      borrow-next-3 : { new : slice-iter-Iter-Value (TupleOf (cons (vec-Vec-Value ℕ alloc-Global-Value) (cons Float nil))); }
+      next-3 : { result : option-Option-Value (RefValue (TupleOf (cons (vec-Vec-Value ℕ alloc-Global-Value) (cons Float nil)))); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-g-3.g-iterator; new = borrow-next-3.new; }, result = next-3.result; }; range-variants; }
+      in-None-next-2 : { is : next-3.result ≡ option-Option-make-None (RefValue (TupleOf (cons (vec-Vec-Value ℕ alloc-Global-Value) (cons Float nil)))); }
+      drop-g-iterator-3 : ⟦dropped self⟧ where self = borrow-next-3.new
+      loop-i : { norm : Float; i : ℕ; invariant : ⊤; }
+      ranges-loop-i : { norm : InRange (floats (plain_float binary64)) loop-i.norm; i : loop-i.i < (address_space target); }
+      loop-i-test : { is : 512 ≤ loop-i.i; }
+      sqrt-norm : { result : Float; ensures : { value : ⟦specs.f64.forget_nan_bits result ≡ specs.f64.sqrt self⟧ where self = loop-i.norm, result = sqrt-norm.result; }; range : InRange (floats (plain_float binary64)) sqrt-norm.result; }
+      if-norm-gt0 : { vec : vec-Vec-Value Float alloc-Global-Value; i : ℕ; branch :
+      | inl way
+        if-norm-gt0 : { is : float_lt (float_of_bits binary64 0) sqrt-norm.result ≡ true; }
+        loop-i-then-norm-gt0 : { vec : vec-Vec-Value Float alloc-Global-Value; i : ℕ; invariant : ⊤; }
+        ranges-loop-i-then-norm-gt0 : { vec-facts; i; }
+        loop-i-then-norm-gt0-test : { is : 512 ≤ loop-i-then-norm-gt0.i; }
+        vec-is : if-norm-gt0.vec ≡ loop-i-then-norm-gt0.vec
+        i-is : if-norm-gt0.i ≡ loop-i-then-norm-gt0.i
+      | inr way
+        if-norm-gt0 : { is : float_lt (float_of_bits binary64 0) sqrt-norm.result ≡ false; }
+        vec-is : if-norm-gt0.vec ≡ loop-g-3.vec
+        i-is : if-norm-gt0.i ≡ loop-i.i
+      }
+      ranges-if-norm-gt0 : { vec-facts; i; }
+      drop-items : ⟦dropped self⟧ where self = loop-g-2.items
+      drop-order : ⟦dropped self⟧ where self = loop-g.order
+      drop-counts : ⟦dropped self⟧ where self = loop-g.counts
+    goal returns-clause-dimension, line 439 : ⟦length result ≡ 512⟧ where result = if-norm-gt0.vec
+    give those in proofs/Invariants.antt, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod invariants ⦃this_target : ThisTarget⦄ where
+      from Rattle.retrieval_pilot.crate.given use embed_tokens-given
+      abbrev pub embed_tokens {𝓁} : embed_tokens-given {𝓁, _}
+      embed_tokens = record { loop-g = ..; loop-g-2 = ..; loop-g-3 = ..; loop-i = ..; loop-i-then-norm-gt0 = ..; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.retrieval_pilot.crate.needs use embed_tokens-returns-clause-dimension-goal
+      pub embed_tokens-returns-clause-dimension {𝓁} : embed_tokens-returns-clause-dimension-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      embed_tokens-returns-clause-dimension known = grind_qf
+
+found 1 error
+error: the theorem of `retrieval_pilot` failed, so nothing is proved
